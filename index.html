@@ -3,7 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>かたちボード — 思考がそだつホワイトボード</title>
+  <title>かたちボード｜無料の思考ツール・ホワイトボード（クラゲチャート・ベン図・ピラミッド）</title>
+  <meta name="description" content="登録不要・無料で使える小学生・探究学習向けの思考ツールホワイトボード。クラゲチャート・ベン図・ピラミッドチャート・Y/Xチャート・ウェビングの形に直接入力でき、画像や動画の貼り付け、PNG保存、探究サポーターの問いかけ機能も搭載。">
+  <meta name="keywords" content="思考ツール,シンキングツール,ホワイトボード,無料,登録不要,クラゲチャート,ベン図,ピラミッドチャート,Yチャート,Xチャート,ウェビング,小学校,調べ学習,探究学習,ICT教育,かたちボード">
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="a7vUHbxEHFTtzCdDuskga5uRO_dF34hxqZqCK2v-Toc">
+  <link rel="canonical" href="https://edu-staition.github.io/katachi-board/">
+
+  <!-- OGP / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="かたちボード">
+  <meta property="og:title" content="かたちボード｜無料の思考ツール・ホワイトボード">
+  <meta property="og:description" content="クラゲチャート・ベン図・ピラミッドなどの形に合わせて直感的に整理できる、登録不要・無料の思考ツールホワイトボード。小学校の調べ学習・探究学習に最適。">
+  <meta property="og:url" content="https://edu-staition.github.io/katachi-board/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="かたちボード｜無料の思考ツール・ホワイトボード">
+  <meta name="twitter:description" content="登録不要・無料。クラゲチャート・ベン図・ピラミッドなどの形に合わせて調べたことを直感的に整理できるホワイトボード。">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "かたちボード",
+    "alternateName": "かたちボード — 思考がそだつホワイトボード",
+    "url": "https://edu-staition.github.io/katachi-board/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ja",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    },
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": ["student", "teacher"]
+    },
+    "description": "登録不要・無料で使える思考ツール（シンキングツール）搭載ホワイトボード。クラゲチャート・ベン図・ピラミッドチャート・わけチャート（T/Y/X）・バブル（ウェビング）の形に合わせて文字や画像・動画を整理できます。",
+    "featureList": [
+      "足の本数や位置を自由に変えられるクラゲチャート",
+      "カード量に合わせて自動で広がる2円・3円ベン図（重なり部分の自動混色）",
+      "2〜4段に対応したピラミッドチャート",
+      "2〜5分割を自在に切り替えられるわけチャート（T/Y/Xチャート）",
+      "枝を自由に伸ばせるバブル（ウェビング）",
+      "画像・動画の貼り付けと1枚のPNG画像書き出し",
+      "答えを言わずに探究的な問いかけを行う動物サポーター"
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -68,6 +119,7 @@
     <!-- Overflow Menu -->
     <div class="dropdown-menu hidden" id="moreMenu">
       <button class="dropdown-item" id="btnLoadSample">✨ サンプルを見る</button>
+      <a class="dropdown-item" href="./about.html" style="text-decoration:none;">📖 使い方・このアプリについて</a>
       <div class="dropdown-divider"></div>
       <button class="dropdown-item" id="btnExportJson">💾 データファイルに保存 (.json)</button>
       <button class="dropdown-item" id="btnImportJson">📂 データファイルをひらく</button>

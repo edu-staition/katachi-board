@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>使い方・特徴｜かたちボード（無料の思考ツール・シンキングツールWebアプリ）</title>
+  <meta name="description" content="小学校の調べ学習・探究学習で無料で使える思考ツール（シンキングツール）ホワイトボード「かたちボード」の特徴と使い方。クラゲチャート・ベン図・ピラミッド・Y/Xチャート・ウェビングを登録不要ですぐ使えます。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://edu-staition.github.io/katachi-board/about.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:title" content="使い方・特徴｜かたちボード（無料の思考ツール・ホワイトボード）">
+  <meta property="og:description" content="登録不要・無料で使える思考ツール搭載ホワイトボード「かたちボード」の授業活用例・使い方ガイド。">
+  <meta property="og:url" content="https://edu-staition.github.io/katachi-board/about.html">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "かたちボードは無料で、ログインや登録なしで使えますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい、完全無料・登録不要・ログイン不要で、URLを開くだけですぐに使い始められます。学校のChromebookやiPad、PCのブラウザからそのまま利用できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "どのような思考ツール（シンキングツール）が使えますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "足の数や位置を自由に変えられるクラゲチャート、中身に合わせて自動で広がる2円・3円ベン図、2〜4段のピラミッドチャート、2〜5分割を切り替えられるわけチャート（T・Y・Xチャート）、枝を伸ばせるバブル（ウェビング）、自由な四角メモが使えます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "作成したボードは保存や提出ができますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "作業内容は使用中のブラウザに自動で保存されます。さらに1枚のPNG画像として書き出して提出・発表資料にしたり、JSONデータファイルとして保存・再読み込みしたりすることも可能です。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "児童のデータが外部サーバーに送信されることはありますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "通常利用ではボード上のデータはすべて端末のブラウザ内のみに保存され、外部サーバーへ送信されません（先生向けの任意のAI連携オプションをオンにした場合を除く）。"
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --ink: #2f2c27;
+      --muted: #6f695e;
+      --border: #e5dfd3;
+      --blue: #528fc7;
+      --blue-bg: #eef5fb;
+      --yellow-bg: #fdf7e6;
+      --green-bg: #edf7f0;
+      --red-bg: #fdefef;
+      --purple-bg: #f4f0fb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans JP", "Yu Gothic UI", sans-serif;
+      line-height: 1.8;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+    header {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 26px;
+      margin-bottom: 28px;
+      box-shadow: 0 6px 24px rgba(47,44,39,0.06);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: "Zen Maru Gothic", sans-serif;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 640px;
+      margin: 0 auto 24px;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-family: "Zen Maru Gothic", sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .cta-btn:hover { background: #46423a; transform: translateY(-2px); }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 26px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      font-family: "Zen Maru Gothic", sans-serif;
+      font-size: 20px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .card {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .card h3 {
+      font-family: "Zen Maru Gothic", sans-serif;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .card p { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .c-blue { background: var(--blue-bg); }
+    .c-red { background: var(--red-bg); }
+    .c-yellow { background: var(--yellow-bg); }
+    .c-green { background: var(--green-bg); }
+    .c-purple { background: var(--purple-bg); }
+    ul { padding-left: 20px; color: var(--muted); font-size: 14.5px; }
+    li { margin-bottom: 8px; }
+    li strong { color: var(--ink); }
+    .faq-item { margin-bottom: 16px; }
+    .faq-item:last-child { margin-bottom: 0; }
+    .faq-q { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .faq-a { font-size: 14px; color: var(--muted); }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">無料・登録不要・ブラウザ完結</span>
+      <h1>かたちボード<br>思考がそだつホワイトボード</h1>
+      <p class="lead">
+        四角い付箋を並べるだけでなく、クラゲチャート・ベン図・ピラミッドチャートなどの<strong>「思考ツールのかたち」に合わせて直接文字や画像を整理できる</strong>、小学生・探究学習向けの無料Webホワイトボードです。
+      </p>
+      <a class="cta-btn" href="./index.html">かたちボードを今すぐひらく →</a>
+    </header>
+
+    <section>
+      <h2>使える思考ツール（シンキングツール）</h2>
+      <p style="font-size:14px;color:var(--muted);">
+        従来の固定テンプレートとは違い、子どもの調べた量や思考の広がりに合わせて「かたち」自体が伸縮・変化します。
+      </p>
+      <div class="grid">
+        <div class="card c-blue">
+          <h3>クラゲチャート</h3>
+          <p>頭（まとめ）と足（理由・調べた事実）で整理。<strong>足の本数は1〜8本まで自由に増減</strong>でき、足の位置もドラッグで自由に動かせます。</p>
+        </div>
+        <div class="card c-yellow">
+          <h3>ベン図（2円・3円）</h3>
+          <p>2つ・3つの対象をくらべるツール。カードが増えると<strong>円の大きさが自動で滑らかに広がり</strong>、重なり部分は自動で色が混ざります。</p>
+        </div>
+        <div class="card c-red">
+          <h3>ピラミッドチャート</h3>
+          <p>調べた事実から大事なことを絞り込むツール。2〜4段まで変更でき、カードを上下の段へワンクリックで移動できます。</p>
+        </div>
+        <div class="card c-green">
+          <h3>わけチャート（T・Y・X）</h3>
+          <p>2分割（T）・3分割（Y）・4分割（X）・5分割を1つのツールで自在に切替。複数の視点で分類・整理できます。</p>
+        </div>
+        <div class="card c-purple">
+          <h3>バブル（ウェビング）</h3>
+          <p>中心のテーマから丸いバブルをどんどんつなげて連想を広げるツール。ドラッグすると曲線がなめらかに追従します。</p>
+        </div>
+        <div class="card">
+          <h3>四角メモ・画像・動画</h3>
+          <p>まず自由にメモや写真・動画URLを出し、あとから<strong>思考ツールへドラッグするとそのまま形に取り込まれます</strong>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>学校の授業・調べ学習で使いやすい工夫</h2>
+      <ul>
+        <li><strong>教師の説明なしでも直感的に操作できる画面</strong>：落ち着いた色味とシンプルな道具棚で、子どもが自然と思考ツールに目を向け、触って試したくなる設計です。</li>
+        <li><strong>答えを言わない「探究サポーター」</strong>：4種類の動物キャラ（フクロウ・シバイヌ・ネコ・カワウソ）から選べ、ボード全体を見ながら「問いをひらく・たしかめる・見方をかえる」などの問いかけで思考を促します（表示ON/OFF可能）。</li>
+        <li><strong>迷子にならない全体マップ＆四隅リサイズ</strong>：広いキャンバスでも右下のミニマップと「全体を見る」ボタンですぐ全体を見渡せ、すべてのツールを角のドラッグで拡大・縮小できます。</li>
+        <li><strong>自動保存＆1枚のPNG画像で書き出し</strong>：ブラウザ内に自動保存されるため続きから再開でき、完成後はきれいなPNG画像として提出・発表に活用できます。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-item">
+        <div class="faq-q">Q. 無料で、ログインや登録なしで使えますか？</div>
+        <div class="faq-a">A. はい、完全無料・登録不要です。Chromebook・iPad・Windows PCなどのブラウザでURLを開くだけで使えます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q. 児童の入力データが外部サーバーに保存されますか？</div>
+        <div class="faq-a">A. いいえ。通常利用ではデータはお使いのブラウザ内（IndexedDB）のみに保存され、外部へ送信されません。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q. どんな教科・単元に向いていますか？</div>
+        <div class="faq-a">A. 小学校・中学校の総合的な学習の時間（探究学習）、社会科の調べ学習、国語の説明文・意見文の構成、理科の考察まとめなどに活用できます。</div>
+      </div>
+    </section>
+
+    <div style="text-align:center;margin-top:28px;">
+      <a class="cta-btn" href="./index.html">かたちボードをつかう →</a>
+    </div>
+
+    <footer>
+      かたちボード — EduStation
+    </footer>
+  </div>
+</body>
+</html>

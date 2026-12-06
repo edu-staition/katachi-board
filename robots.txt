@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://edu-staition.github.io/katachi-board/sitemap.xml
