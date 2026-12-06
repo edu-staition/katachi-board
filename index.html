@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>かたちボード — 思考がそだつホワイトボード</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Bar (Minimal & Calm) -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <div class="app-mark" title="かたちボード">
+        <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <circle cx="11" cy="13" r="7" fill="#5B9BD5" fill-opacity="0.35" stroke="#5B9BD5" stroke-width="1.8"/>
+          <circle cx="17.5" cy="15" r="6.5" fill="#D9A441" fill-opacity="0.35" stroke="#D9A441" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <input
+        type="text"
+        id="boardTitle"
+        class="board-title-input"
+        value="調べたことをまとめよう"
+        aria-label="ボードのタイトル"
+        spellcheck="false"
+      >
+      <span class="save-badge" id="saveBadge" aria-live="polite">自動保存ずみ</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="btn-group">
+        <button class="icon-btn" id="btnUndo" title="元に戻す (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btnRedo" title="やり直す (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 14l5-5-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20v-7a4 4 0 0 1 4-4h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="btn-group zoom-group">
+        <button class="icon-btn" id="btnZoomOut" title="縮小">−</button>
+        <button class="zoom-label" id="btnZoomReset" title="全体を見渡す">100%</button>
+        <button class="icon-btn" id="btnZoomIn" title="拡大">＋</button>
+        <button class="action-btn fit-btn" id="btnFitAll" title="ボード全体が画面におさまるように調整">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>全体を見る</span>
+        </button>
+      </div>
+
+      <div class="btn-group">
+        <button class="action-btn supporter-toggle active" id="btnToggleSupporter" title="思考サポーターの表示・非表示をきりかえ">
+          <span class="supporter-toggle-dot"></span>
+          <span id="supporterToggleLabel">サポーター</span>
+        </button>
+        <button class="action-btn primary-soft" id="btnExportPng" title="1枚の画像として保存">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>画像保存</span>
+        </button>
+        <button class="icon-btn" id="btnMenuMore" title="データの保存・読込・リセット">
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Overflow Menu -->
+    <div class="dropdown-menu hidden" id="moreMenu">
+      <button class="dropdown-item" id="btnLoadSample">✨ サンプルを見る</button>
+      <div class="dropdown-divider"></div>
+      <button class="dropdown-item" id="btnExportJson">💾 データファイルに保存 (.json)</button>
+      <button class="dropdown-item" id="btnImportJson">📂 データファイルをひらく</button>
+      <div class="dropdown-divider"></div>
+      <button class="dropdown-item danger" id="btnClearBoard">🗑 ボードをまっさらにする</button>
+    </div>
+  </header>
+
+  <!-- Main Freeform Canvas Viewport -->
+  <main class="viewport" id="viewport">
+    <div class="canvas-world" id="canvasWorld">
+      <!-- Webbing SVG Connections Layer (for free-moving nodes) -->
+      <svg class="world-svg-layer" id="worldSvgLayer" width="4000" height="3000"></svg>
+      <!-- All Thinking Tools & Cards are rendered inside here -->
+      <div class="items-layer" id="itemsLayer"></div>
+    </div>
+
+    <!-- Gentle Empty-State Invitation -->
+    <div class="empty-guide" id="emptyGuide">
+      <div class="empty-guide-card">
+        <p class="empty-title">気になる<strong>かたち</strong>をえらんで、調べたことをまとめてみよう</p>
+        <p class="empty-sub">四角いメモを思考ツールの中へドラッグすると、かたちにスッと入ります</p>
+        <button class="sample-pill-btn" id="btnEmptySample">サンプルでさわってみる</button>
+      </div>
+      <div class="empty-arrow" aria-hidden="true">↓</div>
+    </div>
+
+    <!-- Gentle Nudge Banner when user creates 3+ stickies without thinking tools -->
+    <div class="nudge-pill hidden" id="nudgePill">
+      <span class="nudge-dot"></span>
+      <span>メモがたまってきたよ！<strong>クラゲ</strong>や<strong>ベン図</strong>で整理してみる？</span>
+      <button class="nudge-action" id="btnNudgeJelly">クラゲを出す</button>
+      <button class="nudge-close" id="btnNudgeClose" aria-label="とじる">×</button>
+    </div>
+
+    <!-- Lost-on-canvas recovery pill -->
+    <button class="lost-return-pill hidden" id="lostReturnPill">
+      <span>🧭</span>
+      <span>まとめた場所にもどる</span>
+    </button>
+  </main>
+
+  <!-- Mini-map Overview Navigator (Bottom Right) -->
+  <aside class="minimap-panel" id="minimapPanel" aria-label="ボード全体のミニマップ">
+    <div class="minimap-head">
+      <span class="minimap-title">全体マップ</span>
+      <button class="minimap-fit-link" id="btnMinimapFit" title="全体を見渡す">全体</button>
+    </div>
+    <canvas id="minimapCanvas" width="168" height="114"></canvas>
+  </aside>
+
+  <!-- Inquiry-Based Animal Companion (Bottom Left — One-way prompts, never gives answers) -->
+  <aside class="supporter-widget" id="supporterWidget" aria-label="探究サポーター">
+    <div class="supporter-bubble hidden" id="supporterBubble">
+      <div class="supporter-bubble-head">
+        <span class="supporter-lens-tag" id="supporterLensTag">❓ 問いをひらく</span>
+        <div class="supporter-bubble-actions">
+          <button class="supporter-mini-btn" id="btnSupporterNext" title="べつの問いかけをきく">べつの視点 ↻</button>
+          <button class="supporter-mini-btn" id="btnSupporterCloseBubble" title="ふきだしをとじる">×</button>
+        </div>
+      </div>
+      <p class="supporter-message" id="supporterMessage">こんにちは！ボードを見ながら、考えが深まる問いかけをするね。</p>
+      <div class="supporter-bubble-foot">
+        <span class="supporter-mode-note" id="supporterModeNote">答えは言わずに一緒に考えるよ</span>
+      </div>
+    </div>
+
+    <div class="supporter-avatar-row">
+      <button class="supporter-avatar-btn" id="btnSupporterAvatar" title="クリックするとボード全体を見て問いかけてくれるよ">
+        <span class="supporter-idea-dot hidden" id="supporterIdeaDot">💡</span>
+        <div class="supporter-svg-host" id="supporterSvgHost"></div>
+        <span class="supporter-name-pill" id="supporterNamePill">ハク</span>
+      </button>
+      <button class="supporter-config-btn" id="btnSupporterConfig" title="マイキャラをえらぶ・設定">⚙</button>
+    </div>
+
+    <!-- Character Picker & Optional Gemini AI Setting Popover -->
+    <div class="supporter-picker hidden" id="supporterPicker">
+      <div class="picker-title">マイキャラをえらぼう</div>
+      <div class="picker-grid" id="pickerGrid"></div>
+      <div class="picker-divider"></div>
+      <details class="ai-settings-details">
+        <summary>AI連携オプション（先生向け）</summary>
+        <p class="ai-settings-note">通常はAPI不要の「探究サポートエンジン」で動きます。より柔軟な問いかけを試したい場合のみ、Gemini APIキー（このブラウザ内のみ保存）を設定できます。</p>
+        <input type="password" id="geminiApiKeyInput" class="modal-input ai-key-input" placeholder="Gemini APIキー（任意）" autocomplete="off">
+        <div class="ai-key-actions">
+          <button type="button" class="ctx-btn" id="btnSaveApiKey">保存</button>
+          <button type="button" class="ctx-btn danger" id="btnClearApiKey">解除</button>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- Floating Contextual Toolbar (appears when an item is selected) -->
+  <div class="context-bar hidden" id="contextBar" role="toolbar" aria-label="選択中のツールの設定">
+    <div class="color-swatches" id="contextColors"></div>
+    <div class="context-divider" id="contextExtraDivider"></div>
+    <div class="context-extras" id="contextExtras"></div>
+    <div class="context-divider"></div>
+    <button class="ctx-btn" id="btnCtxDuplicate" title="コピーする">複製</button>
+    <button class="ctx-btn danger" id="btnCtxDelete" title="けす">削除</button>
+  </div>
+
+  <!-- Living Tool Dock (Always visible, tactile micro-animated SVG icons) -->
+  <nav class="tool-dock" id="toolDock" aria-label="思考ツールとカード">
+    <button class="dock-btn tool-jellyfish" data-tool="jellyfish">
+      <span class="dock-tooltip"><strong>クラゲ</strong><small>理由や事実をまとめる</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <path class="jelly-head" d="M8 20 C8 10, 32 10, 32 20 Z" fill="#EBF4FA" stroke="#5B9BD5" stroke-width="2" stroke-linejoin="round"/>
+        <path class="jelly-leg leg-1" d="M13 20 Q11 26 13 33" fill="none" stroke="#5B9BD5" stroke-width="2" stroke-linecap="round"/>
+        <path class="jelly-leg leg-2" d="M20 20 Q22 26 20 34" fill="none" stroke="#5B9BD5" stroke-width="2" stroke-linecap="round"/>
+        <path class="jelly-leg leg-3" d="M27 20 Q25 26 27 33" fill="none" stroke="#5B9BD5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="dock-label">クラゲ</span>
+    </button>
+
+    <button class="dock-btn tool-pyramid" data-tool="pyramid">
+      <span class="dock-tooltip"><strong>ピラミッド</strong><small>だいじな順・まとめる</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <polygon class="pyr-top" points="20,7 14,16 26,16" fill="#FCEEEF" stroke="#D6727A" stroke-width="1.9" stroke-linejoin="round"/>
+        <polygon class="pyr-mid" points="12.5,18.5 27.5,18.5 31,25.5 9,25.5" fill="#FDF6E3" stroke="#D9A441" stroke-width="1.9" stroke-linejoin="round"/>
+        <polygon class="pyr-bot" points="7.5,28 32.5,28 35.5,34 4.5,34" fill="#EBF4FA" stroke="#5B9BD5" stroke-width="1.9" stroke-linejoin="round"/>
+      </svg>
+      <span class="dock-label">ピラミッド</span>
+    </button>
+
+    <button class="dock-btn tool-venn" data-tool="venn">
+      <span class="dock-tooltip"><strong>ベン図</strong><small>くらべる・同じところ</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <circle class="venn-l" cx="15" cy="20" r="10" fill="#5B9BD5" fill-opacity="0.24" stroke="#5B9BD5" stroke-width="2"/>
+        <circle class="venn-r" cx="25" cy="20" r="10" fill="#D9A441" fill-opacity="0.26" stroke="#D9A441" stroke-width="2"/>
+      </svg>
+      <span class="dock-label">ベン図</span>
+    </button>
+
+    <button class="dock-btn tool-split" data-tool="split">
+      <span class="dock-tooltip"><strong>わけチャート</strong><small>2〜5つに分ける (Y/X)</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <rect x="6" y="7" width="28" height="26" rx="5" fill="#ECF6EE" stroke="#68A878" stroke-width="1.9"/>
+        <path class="split-lines" d="M20 20 L8 9 M20 20 L32 9 M20 20 L20 33" fill="none" stroke="#68A878" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="dock-label">わける</span>
+    </button>
+
+    <button class="dock-btn tool-webbing" data-tool="webbing">
+      <span class="dock-tooltip"><strong>バブル</strong><small>どんどん広げる</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <line x1="20" y1="20" x2="10" y2="11" stroke="#8E7CC3" stroke-width="1.8"/>
+        <line x1="20" y1="20" x2="31" y2="12" stroke="#8E7CC3" stroke-width="1.8"/>
+        <line x1="20" y1="20" x2="29" y2="30" stroke="#8E7CC3" stroke-width="1.8"/>
+        <circle class="web-c" cx="20" cy="20" r="6" fill="#F3EFFA" stroke="#8E7CC3" stroke-width="2"/>
+        <circle class="web-s web-s1" cx="10" cy="11" r="3.6" fill="#FFFFFF" stroke="#8E7CC3" stroke-width="1.8"/>
+        <circle class="web-s web-s2" cx="31" cy="12" r="3.6" fill="#FFFFFF" stroke="#8E7CC3" stroke-width="1.8"/>
+        <circle class="web-s web-s3" cx="29" cy="30" r="3.6" fill="#FFFFFF" stroke="#8E7CC3" stroke-width="1.8"/>
+      </svg>
+      <span class="dock-label">バブル</span>
+    </button>
+
+    <div class="dock-divider"></div>
+
+    <button class="dock-btn tool-sticky" data-tool="sticky">
+      <span class="dock-tooltip"><strong>四角メモ</strong><small>まず書く・ツールへ移動OK</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <rect class="sticky-rect" x="8" y="9" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#8D8679" stroke-width="2"/>
+        <line x1="13" y1="16" x2="27" y2="16" stroke="#B8B2A6" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="13" y1="22" x2="23" y2="22" stroke="#B8B2A6" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="dock-label">四角メモ</span>
+    </button>
+
+    <button class="dock-btn tool-image" id="btnAddImage">
+      <span class="dock-tooltip"><strong>画像</strong><small>写真やスクショをはる</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <rect x="7" y="9" width="26" height="22" rx="4" fill="#FAF8F4" stroke="#7A756B" stroke-width="1.9"/>
+        <circle cx="15" cy="16" r="2.4" fill="#D9A441"/>
+        <path d="M9 28 L17 20 L23 25 L27 21 L31 28" fill="none" stroke="#68A878" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="dock-label">画像</span>
+    </button>
+
+    <button class="dock-btn tool-video" id="btnAddVideo">
+      <span class="dock-tooltip"><strong>動画</strong><small>YouTubeや動画URLをはる</small></span>
+      <svg class="dock-svg" viewBox="0 0 40 40" width="32" height="32">
+        <rect x="7" y="10" width="26" height="20" rx="5" fill="#FAF8F4" stroke="#7A756B" stroke-width="1.9"/>
+        <polygon points="17,15 26,20 17,25" fill="#D6727A"/>
+      </svg>
+      <span class="dock-label">動画</span>
+    </button>
+  </nav>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="imageFileInput" accept="image/*" hidden>
+  <input type="file" id="videoFileInput" accept="video/*" hidden>
+  <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+
+  <!-- Video Add Modal -->
+  <div class="modal-backdrop hidden" id="videoModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+      <h2 id="videoModalTitle">動画をボードにはる</h2>
+      <p class="modal-desc">YouTubeのURLや、調べ学習で見つけた動画ページのURLをはれます。</p>
+      <label class="modal-label">
+        動画のURL
+        <input type="url" id="videoUrlInput" class="modal-input" placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <label class="modal-label">
+        タイトル・メモ（あとで変えられます）
+        <input type="text" id="videoTitleInput" class="modal-input" placeholder="例：ごみ処理場のしくみ">
+      </label>
+      <div class="modal-local-row">
+        <span>端末の動画ファイルを使う場合：</span>
+        <button type="button" class="text-link-btn" id="btnPickLocalVideo">ファイルを選ぶ</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="action-btn" id="btnVideoCancel">やめる</button>
+        <button type="button" class="action-btn primary-soft" id="btnVideoConfirm">ボードにはる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
