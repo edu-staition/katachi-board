@@ -54,7 +54,7 @@
 
   // ==================== STATE ====================
   let state = {
-    title: '調べたことをまとめよう',
+    title: 'ノート 1',
     items: [],
     panX: -1200,
     panY: -900,
@@ -64,6 +64,8 @@
     supporterEnabled: true,
     supporterChar: 'owl',
     minimapVisible: window.innerWidth >= 780,
+    pages: [],
+    activePageId: null,
   };
 
   let selectedId = null;
@@ -74,6 +76,7 @@
   let cleanMode = false;
   let undoStack = [];
   let redoStack = [];
+  const pageHistoryMap = new Map(); // pageId -> { undo: [], redo: [] }
   let saveTimer = null;
   let toastTimer = null;
   let cameraTweenRaf = null;
@@ -134,6 +137,8 @@
   const menuMinimapCheck = document.getElementById('menuMinimapCheck');
   const btnCleanMode = document.getElementById('btnCleanMode');
   const btnExitCleanMode = document.getElementById('btnExitCleanMode');
+  const pageTabsList = document.getElementById('pageTabsList');
+  const btnAddPage = document.getElementById('btnAddPage');
   const btnToggleSupporter = document.getElementById('btnToggleSupporter');
   const supporterWidget = document.getElementById('supporterWidget');
   const supporterBubble = document.getElementById('supporterBubble');
@@ -229,6 +234,8 @@
     state.items = prev.items;
     boardTitleInput.value = state.title;
     selectedId = null;
+    syncActivePageFromState();
+    renderPageTabs();
     updateHistoryButtons();
     renderAll();
     scheduleSave();
@@ -243,10 +250,190 @@
     state.items = next.items;
     boardTitleInput.value = state.title;
     selectedId = null;
+    syncActivePageFromState();
+    renderPageTabs();
     updateHistoryButtons();
     renderAll();
     scheduleSave();
     showToast('やり直しました');
+  }
+
+  // ==================== MULTI-PAGE TABS MANAGEMENT ====================
+  function createEmptyPage(title = 'ノート 1') {
+    const rect = viewport.getBoundingClientRect();
+    const w = rect.width || window.innerWidth || 1200;
+    const h = rect.height || window.innerHeight || 800;
+    return {
+      id: uid('page'),
+      title,
+      items: [],
+      panX: w / 2 - 2000,
+      panY: h / 2 - 1500,
+      zoom: w < 640 ? 0.72 : 1,
+      baseFontSize: state.baseFontSize || 14,
+    };
+  }
+
+  function syncActivePageFromState() {
+    if (!Array.isArray(state.pages) || state.pages.length === 0) return;
+    const cur = state.pages.find(p => p.id === state.activePageId);
+    if (!cur) return;
+    cur.title = state.title;
+    cur.items = state.items;
+    cur.panX = state.panX;
+    cur.panY = state.panY;
+    cur.zoom = state.zoom;
+    cur.baseFontSize = state.baseFontSize;
+    pageHistoryMap.set(cur.id, { undo: undoStack, redo: redoStack });
+  }
+
+  function loadPageIntoState(page) {
+    state.activePageId = page.id;
+    state.title = page.title || '無題のノート';
+    state.items = Array.isArray(page.items) ? page.items : [];
+    state.panX = typeof page.panX === 'number' ? page.panX : (viewport.getBoundingClientRect().width / 2 - 2000);
+    state.panY = typeof page.panY === 'number' ? page.panY : (viewport.getBoundingClientRect().height / 2 - 1500);
+    state.zoom = typeof page.zoom === 'number' ? page.zoom : 1;
+    state.baseFontSize = typeof page.baseFontSize === 'number' ? page.baseFontSize : 14;
+
+    const hist = pageHistoryMap.get(page.id) || { undo: [], redo: [] };
+    undoStack = hist.undo;
+    redoStack = hist.redo;
+
+    boardTitleInput.value = state.title;
+    selectedId = null;
+    activeTextCtx = null;
+    savedSelection = null;
+    vennLayoutCache.clear();
+    closePopovers();
+    supporterBubble.classList.add('hidden');
+    updateHistoryButtons();
+  }
+
+  function ensurePagesInitialized() {
+    if (!Array.isArray(state.pages) || state.pages.length === 0) {
+      const initial = {
+        id: uid('page'),
+        title: state.title || 'ノート 1',
+        items: Array.isArray(state.items) ? state.items : [],
+        panX: state.panX,
+        panY: state.panY,
+        zoom: state.zoom,
+        baseFontSize: state.baseFontSize || 14,
+      };
+      state.pages = [initial];
+      state.activePageId = initial.id;
+    }
+    const active = state.pages.find(p => p.id === state.activePageId) || state.pages[0];
+    loadPageIntoState(active);
+  }
+
+  function switchToPage(pageId) {
+    if (pageId === state.activePageId) return;
+    const next = state.pages.find(p => p.id === pageId);
+    if (!next) return;
+    if (cameraTweenRaf) {
+      cancelAnimationFrame(cameraTweenRaf);
+      cameraTweenRaf = null;
+    }
+    syncActivePageFromState();
+    loadPageIntoState(next);
+    renderPageTabs();
+    applyWorldTransform();
+    renderAll();
+    scheduleSave();
+  }
+
+  function addNewPage() {
+    syncActivePageFromState();
+    const num = state.pages.length + 1;
+    const newPage = createEmptyPage(`ノート ${num}`);
+    state.pages.push(newPage);
+    loadPageIntoState(newPage);
+    renderPageTabs();
+    applyWorldTransform();
+    renderAll();
+    scheduleSave();
+    showToast(`新しいノート「${newPage.title}」をひらきました`);
+  }
+
+  function deletePage(pageId) {
+    if (state.pages.length <= 1) return;
+    const idx = state.pages.findIndex(p => p.id === pageId);
+    if (idx === -1) return;
+    syncActivePageFromState();
+    const target = state.pages[idx];
+    if (target.items && target.items.length > 0) {
+      if (!confirm(`「${target.title || 'このノート'}」を消しますか？`)) return;
+    }
+    state.pages.splice(idx, 1);
+    pageHistoryMap.delete(pageId);
+    if (state.activePageId === pageId) {
+      const fallback = state.pages[Math.max(0, idx - 1)] || state.pages[0];
+      loadPageIntoState(fallback);
+    }
+    renderPageTabs();
+    applyWorldTransform();
+    renderAll();
+    scheduleSave();
+    showToast('ノートを消しました');
+  }
+
+  function renderPageTabs() {
+    if (!pageTabsList) return;
+    pageTabsList.innerHTML = '';
+    const canDelete = state.pages.length > 1;
+
+    for (const page of state.pages) {
+      const isActive = page.id === state.activePageId;
+      const tab = document.createElement('div');
+      tab.className = `page-tab ${isActive ? 'active' : ''}`;
+      tab.role = 'tab';
+      tab.tabIndex = 0;
+      tab.setAttribute('aria-selected', String(isActive));
+      tab.title = isActive ? 'ダブルクリックでノート名を変更' : `${page.title || '無題のノート'} をひらく`;
+
+      const dot = document.createElement('span');
+      dot.className = 'page-tab-dot';
+
+      const label = document.createElement('span');
+      label.className = 'page-tab-label';
+      label.textContent = page.title || '無題のノート';
+
+      tab.append(dot, label);
+
+      if (canDelete) {
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'page-tab-close';
+        closeBtn.textContent = '×';
+        closeBtn.title = 'このノートを消す';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deletePage(page.id);
+        });
+        tab.appendChild(closeBtn);
+      }
+
+      tab.addEventListener('click', () => switchToPage(page.id));
+      tab.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        if (page.id !== state.activePageId) switchToPage(page.id);
+        boardTitleInput.focus();
+        boardTitleInput.select();
+      });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          switchToPage(page.id);
+        }
+      });
+
+      pageTabsList.appendChild(tab);
+      if (isActive) {
+        requestAnimationFrame(() => tab.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }));
+      }
+    }
   }
 
   // ==================== INDEXEDDB PERSISTENCE ====================
@@ -269,7 +456,9 @@
   }
 
   async function saveBoardToStorage() {
+    syncActivePageFromState();
     const payload = {
+      version: 2,
       title: state.title,
       items: state.items,
       panX: state.panX,
@@ -280,6 +469,8 @@
       supporterEnabled: state.supporterEnabled,
       supporterChar: state.supporterChar,
       minimapVisible: state.minimapVisible,
+      pages: state.pages,
+      activePageId: state.activePageId,
       savedAt: Date.now(),
     };
     try {
@@ -3694,6 +3885,8 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     boardTitleInput.value = state.title;
     state.items = [jelly, sticky1, sticky2];
     selectedId = jelly.id;
+    syncActivePageFromState();
+    renderPageTabs();
     renderAll();
     fitViewToItems();
     scheduleSave();
@@ -4104,11 +4297,14 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
 
   // ==================== JSON EXPORT / IMPORT ====================
   function exportJson() {
+    syncActivePageFromState();
     const data = JSON.stringify({
       app: 'katachi-board',
-      version: 1,
+      version: 2,
       title: state.title,
       items: state.items,
+      pages: state.pages,
+      activePageId: state.activePageId,
     }, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -4117,7 +4313,7 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     a.download = `${(state.title || 'katachi-board').replace(/[\\/:*?"<>|]/g, '_')}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('データファイルを保存しました');
+    showToast('全ページのデータファイルを保存しました');
   }
 
   function importJsonFile(file) {
@@ -4125,12 +4321,27 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
+        if (Array.isArray(parsed.pages) && parsed.pages.length > 0) {
+          state.pages = parsed.pages;
+          state.activePageId = parsed.activePageId || parsed.pages[0].id;
+          pageHistoryMap.clear();
+          ensurePagesInitialized();
+          renderPageTabs();
+          applyWorldTransform();
+          renderAll();
+          fitViewToItems();
+          scheduleSave();
+          showToast(`${state.pages.length}ページ分のデータを読み込みました`);
+          return;
+        }
         if (!Array.isArray(parsed.items)) throw new Error('Invalid format');
         pushUndo();
-        state.title = parsed.title || '読み込んだボード';
+        state.title = parsed.title || '読み込んだノート';
         state.items = parsed.items;
         boardTitleInput.value = state.title;
         selectedId = null;
+        syncActivePageFromState();
+        renderPageTabs();
         renderAll();
         fitViewToItems();
         scheduleSave();
@@ -4209,11 +4420,20 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
       if (e.target === videoModal) videoModal.classList.add('hidden');
     });
 
-    // Title
+    // Title (live-synced with active page tab!)
     boardTitleInput.addEventListener('input', () => {
       state.title = boardTitleInput.value;
+      const cur = state.pages.find(p => p.id === state.activePageId);
+      if (cur) cur.title = state.title;
+      const activeLabel = pageTabsList && pageTabsList.querySelector('.page-tab.active .page-tab-label');
+      if (activeLabel) activeLabel.textContent = state.title || '無題のノート';
       scheduleSave();
     });
+
+    // Add New Page Tab
+    if (btnAddPage) {
+      btnAddPage.addEventListener('click', addNewPage);
+    }
 
     // Undo / Redo / Zoom
     btnUndo.addEventListener('click', undo);
@@ -4559,6 +4779,8 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
       state.zoom = rect.width < 640 ? 0.72 : 1;
     }
 
+    ensurePagesInitialized();
+    renderPageTabs();
     renderSupporterUI();
     renderMinimapVisibility();
     applyWorldTransform();
