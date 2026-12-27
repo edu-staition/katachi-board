@@ -3,15 +3,28 @@
 
   // ==================== CONSTANTS & PALETTE ====================
   const PALETTE = [
-    { id: 'paper',  name: 'きなり（メモ）',     bg: '#ffffff', accent: '#8c8578', soft: '#f4f1ea' },
-    { id: 'blue',   name: 'みずいろ（事実）',   bg: '#eef5fb', accent: '#528fc7', soft: '#dcebf7' },
-    { id: 'yellow', name: 'あわ黄（考え）',     bg: '#fdf7e6', accent: '#cf9938', soft: '#f7e9c3' },
-    { id: 'red',    name: 'さくら（大事）',     bg: '#fdefef', accent: '#cf6b73', soft: '#f8dada' },
-    { id: 'green',  name: 'わかくさ（疑問）',   bg: '#edf7f0', accent: '#5d9f70', soft: '#d7eedd' },
-    { id: 'purple', name: 'ふじ（アイデア）',   bg: '#f4f0fb', accent: '#8573bc', soft: '#e5dcf5' },
+    { id: 'paper',  short: 'きなり',     name: 'きなり（メモ）',       bg: '#ffffff', accent: '#8c8578', soft: '#f4f1ea' },
+    { id: 'blue',   short: 'みずいろ',   name: 'みずいろ（事実）',     bg: '#eef5fb', accent: '#528fc7', soft: '#dcebf7' },
+    { id: 'yellow', short: 'あわ黄',     name: 'あわ黄（考え）',       bg: '#fdf7e6', accent: '#cf9938', soft: '#f7e9c3' },
+    { id: 'red',    short: 'さくら',     name: 'さくら（大事）',       bg: '#fdefef', accent: '#cf6b73', soft: '#f8dada' },
+    { id: 'green',  short: 'わかくさ',   name: 'わかくさ（疑問）',     bg: '#edf7f0', accent: '#5d9f70', soft: '#d7eedd' },
+    { id: 'purple', short: 'ふじ',       name: 'ふじ（アイデア）',     bg: '#f4f0fb', accent: '#8573bc', soft: '#e5dcf5' },
+    { id: 'peach',  short: 'あんず',     name: 'あんず（ひらめき）',   bg: '#fdf1e8', accent: '#d4844c', soft: '#fae0cd' },
+    { id: 'teal',   short: 'あおみどり', name: 'あおみどり（まとめ）', bg: '#eaf6f5', accent: '#4c9a95', soft: '#d2ecea' },
   ];
 
   const PALETTE_MAP = Object.fromEntries(PALETTE.map(c => [c.id, c]));
+
+  const VENN_THEMES = {
+    blue:   { a: '#528fc7', b: '#cf9938', c: '#cf6b73', abBg: 'rgba(227, 244, 233, 0.96)', abBorder: '#65a87d' },
+    paper:  { a: '#7c766b', b: '#528fc7', c: '#cf9938', abBg: 'rgba(232, 239, 246, 0.96)', abBorder: '#6e8dad' },
+    yellow: { a: '#cf9938', b: '#d4844c', c: '#5d9f70', abBg: 'rgba(253, 242, 224, 0.96)', abBorder: '#d28e42' },
+    red:    { a: '#cf6b73', b: '#8573bc', c: '#528fc7', abBg: 'rgba(244, 232, 244, 0.96)', abBorder: '#a86f99' },
+    green:  { a: '#5d9f70', b: '#4c9a95', c: '#cf9938', abBg: 'rgba(229, 246, 240, 0.96)', abBorder: '#549c83' },
+    purple: { a: '#8573bc', b: '#528fc7', c: '#cf6b73', abBg: 'rgba(234, 235, 250, 0.96)', abBorder: '#6c81c2' },
+    peach:  { a: '#d4844c', b: '#cf6b73', c: '#cf9938', abBg: 'rgba(253, 236, 231, 0.96)', abBorder: '#d17760' },
+    teal:   { a: '#4c9a95', b: '#528fc7', c: '#5d9f70', abBg: 'rgba(229, 243, 248, 0.96)', abBorder: '#4f94ae' },
+  };
 
   const SPLIT_SECTOR_COLORS = [
     { bg: '#eef5fb', border: '#c5ddf2', accent: '#427db5' },
@@ -32,10 +45,10 @@
   const VENN_REGION_STYLES = {
     a:   { tag: 'Aだけ',       bg: 'rgba(238, 245, 251, 0.94)', border: '#8bb8e0' },
     b:   { tag: 'Bだけ',       bg: 'rgba(253, 247, 230, 0.94)', border: '#e2bc6b' },
-    ab:  { tag: '同じところ',  bg: 'rgba(227, 244, 233, 0.96)', border: '#65a87d' }, // Blue + Yellow -> Blended Soft Green!
+    ab:  { tag: '同じところ',  bg: 'rgba(227, 244, 233, 0.96)', border: '#65a87d' },
     c:   { tag: 'Cだけ',       bg: 'rgba(253, 239, 239, 0.94)', border: '#e1959b' },
-    ac:  { tag: 'AとCが同じ',  bg: 'rgba(241, 235, 250, 0.95)', border: '#9c89ca' }, // Blue + Red -> Soft Lavender
-    bc:  { tag: 'BとCが同じ',  bg: 'rgba(253, 239, 226, 0.95)', border: '#df9969' }, // Yellow + Red -> Soft Peach
+    ac:  { tag: 'AとCが同じ',  bg: 'rgba(241, 235, 250, 0.95)', border: '#9c89ca' },
+    bc:  { tag: 'BとCが同じ',  bg: 'rgba(253, 239, 226, 0.95)', border: '#df9969' },
     abc: { tag: '3つとも同じ', bg: 'rgba(240, 239, 233, 0.97)', border: '#8c8578' },
   };
 
@@ -46,12 +59,19 @@
     panX: -1200,
     panY: -900,
     zoom: 1,
+    baseFontSize: 14,
     nudgeDismissed: false,
     supporterEnabled: true,
     supporterChar: 'owl',
+    minimapVisible: window.innerWidth >= 780,
   };
 
   let selectedId = null;
+  let activeTextCtx = null; // { item, slot, el, containerEl, isTitle }
+  let savedSelection = null; // { el, range }
+  let fontScope = 'tool'; // 'selection' | 'part' | 'tool' | 'all'
+  let colorScope = 'tool'; // 'part' | 'tool'
+  let cleanMode = false;
   let undoStack = [];
   let redoStack = [];
   let saveTimer = null;
@@ -79,6 +99,22 @@
   const contextColors = document.getElementById('contextColors');
   const contextExtras = document.getElementById('contextExtras');
   const contextExtraDivider = document.getElementById('contextExtraDivider');
+  const contextActionDivider = document.getElementById('contextActionDivider');
+  const btnOpenColorPop = document.getElementById('btnOpenColorPop');
+  const ctxColorDot = document.getElementById('ctxColorDot');
+  const btnOpenFontPop = document.getElementById('btnOpenFontPop');
+  const ctxFontLabel = document.getElementById('ctxFontLabel');
+  const colorPopover = document.getElementById('colorPopover');
+  const colorScopeTabs = document.getElementById('colorScopeTabs');
+  const fontPopover = document.getElementById('fontPopover');
+  const fontScopeTabs = document.getElementById('fontScopeTabs');
+  const tabFontSelection = document.getElementById('tabFontSelection');
+  const tabFontPart = document.getElementById('tabFontPart');
+  const tabFontTool = document.getElementById('tabFontTool');
+  const tabFontAll = document.getElementById('tabFontAll');
+  const fontSizeSlider = document.getElementById('fontSizeSlider');
+  const fontSizeValue = document.getElementById('fontSizeValue');
+  const fontScopeHint = document.getElementById('fontScopeHint');
   const btnUndo = document.getElementById('btnUndo');
   const btnRedo = document.getElementById('btnRedo');
   const btnZoomReset = document.getElementById('btnZoomReset');
@@ -91,7 +127,13 @@
   const jsonFileInput = document.getElementById('jsonFileInput');
   const toastEl = document.getElementById('toast');
   const lostReturnPill = document.getElementById('lostReturnPill');
+  const minimapPanel = document.getElementById('minimapPanel');
   const minimapCanvas = document.getElementById('minimapCanvas');
+  const btnMapTogglePill = document.getElementById('btnMapTogglePill');
+  const menuSupporterCheck = document.getElementById('menuSupporterCheck');
+  const menuMinimapCheck = document.getElementById('menuMinimapCheck');
+  const btnCleanMode = document.getElementById('btnCleanMode');
+  const btnExitCleanMode = document.getElementById('btnExitCleanMode');
   const btnToggleSupporter = document.getElementById('btnToggleSupporter');
   const supporterWidget = document.getElementById('supporterWidget');
   const supporterBubble = document.getElementById('supporterBubble');
@@ -233,9 +275,11 @@
       panX: state.panX,
       panY: state.panY,
       zoom: state.zoom,
+      baseFontSize: state.baseFontSize,
       nudgeDismissed: state.nudgeDismissed,
       supporterEnabled: state.supporterEnabled,
       supporterChar: state.supporterChar,
+      minimapVisible: state.minimapVisible,
       savedAt: Date.now(),
     };
     try {
@@ -528,6 +572,20 @@
     }
 
     renderAll();
+
+    // Portrait / narrow screen smart framing so newly added thinking tools never spawn clipped
+    const vRect = viewport.getBoundingClientRect();
+    if (vRect.width < 760 && toolType !== 'sticky') {
+      const added = state.items.find(i => i.id === selectedId);
+      if (added) {
+        const b = getItemBounds(added);
+        const targetZoom = Math.min(state.zoom, Math.max(0.48, (vRect.width - 36) / Math.max(320, b.w + 40)));
+        const cx = (b.x1 + b.x2) / 2;
+        const cy = (b.y1 + b.y2) / 2;
+        animateCameraTo(vRect.width / 2 - cx * targetZoom, (vRect.height - 40) / 2 - cy * targetZoom, targetZoom, 240);
+      }
+    }
+
     scheduleSave();
   }
 
@@ -625,9 +683,6 @@
       }
     }
     justSpawnedIds.clear();
-
-    // Auto-resize all textareas after mounting
-    itemsLayer.querySelectorAll('textarea.editable-box').forEach(autoResizeTextarea);
 
     // Render dynamic layouts: webbing curves, jellyfish tentacles, fluid venn circles
     renderWebbingConnections();
@@ -787,29 +842,457 @@
     nudgePill.classList.toggle('hidden', !shouldNudge);
   }
 
-  function makeEditableTextarea(value, placeholder, onChange, extraClass = '') {
-    const ta = document.createElement('textarea');
-    ta.className = `editable-box ${extraClass}`.trim();
-    ta.rows = 1;
-    ta.value = value || '';
-    ta.placeholder = placeholder;
-    ta.addEventListener('pointerdown', (e) => e.stopPropagation());
-    ta.addEventListener('input', () => {
-      autoResizeTextarea(ta);
-      onChange(ta.value);
-      scheduleSave();
-    });
-    ta.addEventListener('focus', () => {
-      // Save undo snapshot once when user starts editing text
-      ta.dataset.initial = ta.value;
-    });
-    ta.addEventListener('blur', () => {
-      if (ta.dataset.initial !== undefined && ta.dataset.initial !== ta.value) {
-        // Lightweight checkpoint on blur
-        scheduleSave();
+  // ==================== RICH INLINE EDITABLE BOX & FONT ENGINE ====================
+  function sanitizeRichHtmlToNodes(rawHtml) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = rawHtml || '';
+    const out = document.createDocumentFragment();
+
+    const walk = (node, inheritedFs) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const txt = node.nodeValue;
+        if (!txt) return;
+        if (inheritedFs) {
+          const sp = document.createElement('span');
+          sp.className = 'fs-run';
+          sp.dataset.fs = String(inheritedFs);
+          sp.style.fontSize = `${inheritedFs}px`;
+          sp.textContent = txt;
+          out.appendChild(sp);
+        } else {
+          out.appendChild(document.createTextNode(txt));
+        }
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'BR') {
+        out.appendChild(document.createElement('br'));
+        return;
+      }
+      let fs = inheritedFs;
+      if (tag === 'SPAN') {
+        const parsed = parseInt(node.dataset.fs || node.style.fontSize, 10);
+        if (!isNaN(parsed) && parsed >= 10 && parsed <= 36) fs = parsed;
+      }
+      const isBlock = (tag === 'DIV' || tag === 'P') && out.childNodes.length > 0;
+      if (isBlock) out.appendChild(document.createElement('br'));
+      for (const ch of Array.from(node.childNodes)) {
+        walk(ch, fs);
+      }
+    };
+
+    for (const ch of Array.from(tmp.childNodes)) {
+      walk(ch, null);
+    }
+    return out;
+  }
+
+  function extractRichContent(el) {
+    const pieces = [];
+    let hasInlineFs = false;
+    let plain = '';
+
+    const walk = (node, inheritedFs) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const txt = node.nodeValue;
+        if (!txt) return;
+        plain += txt;
+        if (inheritedFs) {
+          hasInlineFs = true;
+          pieces.push(`<span class="fs-run" data-fs="${inheritedFs}" style="font-size:${inheritedFs}px">${escapeHtml(txt)}</span>`);
+        } else {
+          pieces.push(escapeHtml(txt));
+        }
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'BR') {
+        plain += '\n';
+        pieces.push('<br>');
+        return;
+      }
+      let fs = inheritedFs;
+      if (tag === 'SPAN') {
+        const parsed = parseInt(node.dataset.fs || node.style.fontSize, 10);
+        if (!isNaN(parsed) && parsed >= 10 && parsed <= 36) fs = parsed;
+      }
+      const isBlock = (tag === 'DIV' || tag === 'P') && plain.length > 0 && !plain.endsWith('\n');
+      if (isBlock) {
+        plain += '\n';
+        pieces.push('<br>');
+      }
+      for (const ch of Array.from(node.childNodes)) {
+        walk(ch, fs);
+      }
+    };
+
+    for (const ch of Array.from(el.childNodes)) {
+      walk(ch, null);
+    }
+    // Strip single trailing browser-injected <br> when empty
+    const cleanText = plain.replace(/\n$/, '');
+    if (!cleanText.trim()) return { text: '', html: '' };
+    return { text: cleanText, html: hasInlineFs ? pieces.join('') : '' };
+  }
+
+  function setEditableBoxContent(el, text, html) {
+    el.innerHTML = '';
+    if (html) {
+      el.appendChild(sanitizeRichHtmlToNodes(html));
+    } else if (text) {
+      const lines = String(text).split('\n');
+      lines.forEach((line, i) => {
+        if (i > 0) el.appendChild(document.createElement('br'));
+        el.appendChild(document.createTextNode(line));
+      });
+    }
+  }
+
+  function makeEditableBox(opts) {
+    const {
+      item,
+      slot,
+      textKey = 'text',
+      htmlKey = 'html',
+      fontSizeKey = 'fontSize',
+      placeholder = '',
+      extraClass = '',
+      defaultSize = null,
+      supportsPartColor = false,
+      onChange = null,
+    } = opts;
+
+    const div = document.createElement('div');
+    div.className = `editable-box ${extraClass}`.trim();
+    div.contentEditable = 'true';
+    div.spellcheck = false;
+    div.dataset.placeholder = placeholder;
+    div.dataset.itemId = item.id;
+    div.dataset.fontSizeKey = fontSizeKey;
+
+    const baseFs = slot[fontSizeKey] || defaultSize || state.baseFontSize || 14;
+    div.style.fontSize = `${baseFs}px`;
+    setEditableBoxContent(div, slot[textKey] || '', slot[htmlKey] || '');
+
+    // Keep reference for live in-place slider updates
+    div._textMeta = { item, slot, textKey, htmlKey, fontSizeKey, defaultSize, supportsPartColor };
+
+    div.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+    div.addEventListener('paste', (e) => {
+      const cb = e.clipboardData;
+      if (!cb) return;
+      // Let global image paste handler run if pasting an image
+      if (Array.from(cb.items || []).some(it => it.type.startsWith('image/'))) return;
+      e.preventDefault();
+      const plain = cb.getData('text/plain');
+      if (plain) {
+        document.execCommand('insertText', false, plain);
       }
     });
-    return ta;
+
+    div.addEventListener('input', () => {
+      if (div.innerHTML === '<br>') div.innerHTML = '';
+      const { text, html } = extractRichContent(div);
+      slot[textKey] = text;
+      slot[htmlKey] = html;
+      if (onChange) onChange(text);
+      scheduleSave();
+    });
+
+    div.addEventListener('focus', () => {
+      if (selectedId !== item.id) {
+        selectedId = item.id;
+        itemsLayer.querySelectorAll('.board-item.selected').forEach(n => n.classList.remove('selected'));
+        const rootEl = itemsLayer.querySelector(`[data-id="${item.id}"]`);
+        if (rootEl) rootEl.classList.add('selected');
+      }
+      activeTextCtx = { item, slot, textKey, htmlKey, fontSizeKey, defaultSize, supportsPartColor, el: div };
+      renderContextBar();
+      syncFontPopoverUI();
+      syncColorPopoverUI();
+    });
+
+    return div;
+  }
+
+  function getAllTextSlotsOfItem(item) {
+    const list = [];
+    if (item.type === 'jellyfish') {
+      list.push({ slot: item, textKey: 'headText', htmlKey: 'headHtml', fontSizeKey: 'headFontSize', isTitle: true });
+      item.legs.forEach(leg => list.push({ slot: leg, textKey: 'text', htmlKey: 'html', fontSizeKey: 'fontSize' }));
+    } else if (item.type === 'pyramid') {
+      item.tiers.forEach(t => t.chips.forEach(c => list.push({ slot: c, textKey: 'text', htmlKey: 'html', fontSizeKey: 'fontSize' })));
+    } else if (item.type === 'venn') {
+      Object.values(item.regions).forEach(arr => {
+        (arr || []).forEach(e => list.push({ slot: e, textKey: 'text', htmlKey: 'html', fontSizeKey: 'fontSize' }));
+      });
+    } else if (item.type === 'split') {
+      item.sectors.forEach(s => s.cards.forEach(c => list.push({ slot: c, textKey: 'text', htmlKey: 'html', fontSizeKey: 'fontSize' })));
+    } else if (item.type === 'bubble' || item.type === 'sticky') {
+      list.push({ slot: item, textKey: 'text', htmlKey: 'html', fontSizeKey: 'fontSize' });
+    } else if (item.type === 'image' || item.type === 'video') {
+      list.push({ slot: item, textKey: 'caption', htmlKey: 'captionHtml', fontSizeKey: 'captionFontSize' });
+    }
+    return list;
+  }
+
+  function hasValidSavedSelection() {
+    if (!savedSelection || !savedSelection.el || !savedSelection.el.isConnected) return false;
+    if (!savedSelection.range || savedSelection.range.collapsed) return false;
+    return savedSelection.el.contains(savedSelection.range.commonAncestorContainer);
+  }
+
+  function applySelectionFontSize(px) {
+    if (!hasValidSavedSelection()) return false;
+    const { el, range } = savedSelection;
+    const meta = el._textMeta;
+    if (!meta) return false;
+
+    const sel = window.getSelection();
+    let targetSpan = null;
+
+    // Fast path: if the range already lives cleanly inside a single .fs-run span covering its whole text
+    const anc = range.commonAncestorContainer;
+    const parentSpan = anc.nodeType === Node.ELEMENT_NODE
+      ? anc.closest('span.fs-run')
+      : anc.parentElement && anc.parentElement.closest('span.fs-run');
+
+    if (parentSpan && el.contains(parentSpan) && range.toString() === parentSpan.textContent) {
+      targetSpan = parentSpan;
+      targetSpan.style.fontSize = `${px}px`;
+      targetSpan.dataset.fs = String(px);
+    } else {
+      const frag = range.extractContents();
+      // Flatten any nested fs-run spans inside extracted fragment
+      const cleanFrag = document.createDocumentFragment();
+      const flatten = (n) => {
+        if (n.nodeType === Node.TEXT_NODE) {
+          cleanFrag.appendChild(document.createTextNode(n.nodeValue));
+        } else if (n.nodeType === Node.ELEMENT_NODE) {
+          if (n.tagName === 'BR') cleanFrag.appendChild(document.createElement('br'));
+          else Array.from(n.childNodes).forEach(flatten);
+        }
+      };
+      Array.from(frag.childNodes).forEach(flatten);
+
+      targetSpan = document.createElement('span');
+      targetSpan.className = 'fs-run';
+      targetSpan.dataset.fs = String(px);
+      targetSpan.style.fontSize = `${px}px`;
+      targetSpan.appendChild(cleanFrag);
+      range.insertNode(targetSpan);
+    }
+
+    // Re-select the styled span so sliding back & forth stays effortless!
+    const newRange = document.createRange();
+    newRange.selectNodeContents(targetSpan);
+    sel.removeAllRanges();
+    sel.addRange(newRange);
+    savedSelection = { el, range: newRange.cloneRange() };
+
+    const { text, html } = extractRichContent(el);
+    meta.slot[meta.textKey] = text;
+    meta.slot[meta.htmlKey] = html;
+
+    refreshDynamicLayoutsAfterTextChange(meta.item);
+    return true;
+  }
+
+  function stripInlineFontRuns(el, meta) {
+    if (!el || !meta) return;
+    const { text } = extractRichContent(el);
+    meta.slot[meta.textKey] = text;
+    meta.slot[meta.htmlKey] = '';
+    setEditableBoxContent(el, text, '');
+  }
+
+  function refreshDynamicLayoutsAfterTextChange(item) {
+    if (!item || item.type === 'jellyfish') updateAllJellyTentacles();
+    if (!item || item.type === 'venn') layoutAllVenns(true);
+    if (!item || item.type === 'bubble') renderWebbingConnections();
+    renderMinimap();
+  }
+
+  function applyFontSizeByScope(px, forceScope = null) {
+    const scope = forceScope || fontScope;
+    fontSizeSlider.value = String(px);
+    fontSizeValue.textContent = `${px}px`;
+    ctxFontLabel.textContent = String(px);
+
+    if (scope === 'selection') {
+      if (applySelectionFontSize(px)) {
+        scheduleSave();
+      }
+      return;
+    }
+
+    if (scope === 'part') {
+      if (activeTextCtx && activeTextCtx.el && activeTextCtx.el.isConnected) {
+        const { item, slot, fontSizeKey, el } = activeTextCtx;
+        slot[fontSizeKey] = px;
+        stripInlineFontRuns(el, el._textMeta);
+        el.style.fontSize = `${px}px`;
+        refreshDynamicLayoutsAfterTextChange(item);
+        scheduleSave();
+      }
+      return;
+    }
+
+    if (scope === 'tool') {
+      const item = state.items.find(i => i.id === selectedId);
+      if (!item) return;
+      const slots = getAllTextSlotsOfItem(item);
+      for (const s of slots) {
+        s.slot[s.fontSizeKey] = s.isTitle ? Math.min(34, px + 2) : px;
+        s.slot[s.htmlKey] = '';
+      }
+      const rootEl = itemsLayer.querySelector(`[data-id="${item.id}"]`);
+      if (rootEl) {
+        rootEl.querySelectorAll('.editable-box').forEach(box => {
+          const m = box._textMeta;
+          if (!m) return;
+          const sz = m.slot[m.fontSizeKey] || px;
+          stripInlineFontRuns(box, m);
+          box.style.fontSize = `${sz}px`;
+        });
+      }
+      refreshDynamicLayoutsAfterTextChange(item);
+      scheduleSave();
+      return;
+    }
+
+    if (scope === 'all') {
+      state.baseFontSize = px;
+      for (const item of state.items) {
+        const slots = getAllTextSlotsOfItem(item);
+        for (const s of slots) {
+          s.slot[s.fontSizeKey] = s.isTitle ? Math.min(34, px + 2) : px;
+          s.slot[s.htmlKey] = '';
+        }
+      }
+      itemsLayer.querySelectorAll('.editable-box').forEach(box => {
+        const m = box._textMeta;
+        if (!m) return;
+        const sz = m.slot[m.fontSizeKey] || px;
+        stripInlineFontRuns(box, m);
+        box.style.fontSize = `${sz}px`;
+      });
+      refreshDynamicLayoutsAfterTextChange(null);
+      scheduleSave();
+    }
+  }
+
+  function syncFontPopoverUI() {
+    const hasSel = hasValidSavedSelection();
+    const hasPart = Boolean(activeTextCtx && activeTextCtx.el && activeTextCtx.el.isConnected && activeTextCtx.item.id === selectedId);
+    const hasItem = Boolean(state.items.find(i => i.id === selectedId));
+
+    tabFontSelection.disabled = !hasSel;
+    tabFontPart.disabled = !hasPart;
+    tabFontTool.disabled = !hasItem;
+
+    if (hasSel) {
+      fontScope = 'selection';
+    } else if (fontScope === 'selection' && !hasSel) {
+      fontScope = hasPart ? 'part' : (hasItem ? 'tool' : 'all');
+    } else if (fontScope === 'part' && !hasPart) {
+      fontScope = hasItem ? 'tool' : 'all';
+    } else if (fontScope === 'tool' && !hasItem) {
+      fontScope = 'all';
+    }
+
+    fontScopeTabs.querySelectorAll('.scope-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.fontScope === fontScope);
+    });
+
+    // Determine current representative font size
+    let curFs = state.baseFontSize || 14;
+    if (fontScope === 'selection' && hasSel) {
+      const anc = savedSelection.range.commonAncestorContainer;
+      const elNode = anc.nodeType === Node.ELEMENT_NODE ? anc : anc.parentElement;
+      const computed = elNode ? parseInt(window.getComputedStyle(elNode).fontSize, 10) : curFs;
+      if (!isNaN(computed)) curFs = computed;
+    } else if (fontScope === 'part' && hasPart) {
+      curFs = activeTextCtx.slot[activeTextCtx.fontSizeKey] || activeTextCtx.defaultSize || state.baseFontSize || 14;
+    } else if (fontScope === 'tool' && hasItem) {
+      const item = state.items.find(i => i.id === selectedId);
+      const slots = getAllTextSlotsOfItem(item);
+      const bodySlot = slots.find(s => !s.isTitle) || slots[0];
+      if (bodySlot) curFs = bodySlot.slot[bodySlot.fontSizeKey] || state.baseFontSize || 14;
+    }
+    curFs = Math.min(34, Math.max(10, Math.round(curFs)));
+    fontSizeSlider.value = String(curFs);
+    fontSizeValue.textContent = `${curFs}px`;
+    ctxFontLabel.textContent = String(curFs);
+
+    const hints = {
+      selection: 'いま選択している文字だけ大きさが変わります',
+      part: 'いまカーソルがある枠の文字だけ変わります',
+      tool: '選択中のツール内の文字をまとめて変えます',
+      all: 'ボード全体の文字をぜんぶ同じ大きさにそろえます',
+    };
+    fontScopeHint.textContent = hints[fontScope] || '';
+  }
+
+  function syncColorPopoverUI() {
+    const item = state.items.find(i => i.id === selectedId);
+    if (!item) return;
+
+    const canPartColor = Boolean(
+      activeTextCtx &&
+      activeTextCtx.item.id === item.id &&
+      activeTextCtx.supportsPartColor &&
+      activeTextCtx.slot !== item
+    );
+
+    colorScopeTabs.classList.toggle('hidden', !canPartColor);
+    if (!canPartColor) colorScope = 'tool';
+
+    colorScopeTabs.querySelectorAll('.scope-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.colorScope === colorScope);
+    });
+
+    const activeColorId = (colorScope === 'part' && canPartColor)
+      ? (activeTextCtx.slot.color || 'paper')
+      : (item.color || 'paper');
+
+    const activePal = PALETTE_MAP[activeColorId] || PALETTE_MAP.paper;
+    ctxColorDot.style.background = activePal.id === 'paper' ? '#ffffff' : activePal.soft;
+    ctxColorDot.style.borderColor = activePal.accent;
+
+    contextColors.innerHTML = '';
+    for (const pal of PALETTE) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch-chip ${activeColorId === pal.id ? 'active' : ''}`;
+      btn.title = pal.name;
+      btn.innerHTML = `
+        <span class="swatch-dot" style="background:${pal.id === 'paper' ? '#ffffff' : pal.soft};box-shadow:inset 0 0 0 2.2px ${pal.accent};"></span>
+        <span class="swatch-label">${pal.short}</span>
+      `;
+      btn.addEventListener('click', () => {
+        pushUndo();
+        if (colorScope === 'part' && canPartColor) {
+          activeTextCtx.slot.color = pal.id;
+        } else {
+          item.color = pal.id;
+        }
+        renderAll();
+        syncColorPopoverUI();
+        scheduleSave();
+      });
+      contextColors.appendChild(btn);
+    }
+  }
+
+  function closePopovers() {
+    colorPopover.classList.add('hidden');
+    fontPopover.classList.add('hidden');
+    btnOpenColorPop.classList.remove('open');
+    btnOpenFontPop.classList.remove('open');
   }
 
   function makeSlotImage(src, onRemove) {
@@ -850,7 +1333,7 @@
 
     handleEl.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      if (e.target.closest('button, input, textarea, a, video, iframe')) return;
+      if (e.target.closest('button, input, textarea, [contenteditable="true"], a, video, iframe')) return;
       e.stopPropagation();
 
       const startClientX = e.clientX;
@@ -1024,20 +1507,23 @@
     hint.className = 'jelly-dome-hint';
     hint.textContent = `クラゲチャート（足 ${legCount}本・足も自由に動かせます）`;
 
-    const headInput = makeEditableTextarea(
-      item.headText,
-      'まとめ・わかったこと・テーマ',
-      (val) => {
-        item.headText = val;
-        updateJellyTentacles(el, item);
-      },
-      'editable-title'
-    );
+    const headInput = makeEditableBox({
+      item,
+      slot: item,
+      textKey: 'headText',
+      htmlKey: 'headHtml',
+      fontSizeKey: 'headFontSize',
+      defaultSize: (state.baseFontSize || 14) + 2,
+      placeholder: 'まとめ・わかったこと・テーマ',
+      extraClass: 'editable-title',
+      onChange: () => updateJellyTentacles(el, item),
+    });
     dome.append(hint, headInput);
     stage.appendChild(dome);
 
     // Freely movable leg cards
     item.legs.forEach((leg, idx) => {
+      const legPal = leg.color && leg.color !== 'paper' ? (PALETTE_MAP[leg.color] || null) : null;
       const card = document.createElement('div');
       card.className = 'jelly-leg-card drop-zone';
       card.dataset.targetId = item.id;
@@ -1046,6 +1532,10 @@
       card.dataset.legId = leg.id;
       card.style.left = `${leg.ox}px`;
       card.style.top = `${leg.oy}px`;
+      if (legPal) {
+        card.style.background = legPal.bg;
+        card.style.borderColor = legPal.accent;
+      }
 
       const grip = document.createElement('div');
       grip.className = 'jelly-leg-grip';
@@ -1071,14 +1561,13 @@
         controls.appendChild(btnDel);
       }
 
-      const ta = makeEditableTextarea(
-        leg.text,
-        `理由・調べたこと ${idx + 1}`,
-        (val) => {
-          leg.text = val;
-          updateJellyTentacles(el, item);
-        }
-      );
+      const ta = makeEditableBox({
+        item,
+        slot: leg,
+        placeholder: `理由・調べたこと ${idx + 1}`,
+        supportsPartColor: true,
+        onChange: () => updateJellyTentacles(el, item),
+      });
 
       card.append(grip, controls, ta);
       if (leg.image) {
@@ -1088,7 +1577,7 @@
       // Free dragging for individual leg!
       card.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
-        if (e.target.closest('button, input, textarea, a')) return;
+        if (e.target.closest('button, input, textarea, [contenteditable="true"], a')) return;
         e.stopPropagation();
 
         // Also select the parent jellyfish
@@ -1232,6 +1721,19 @@
   }
 
   // ==================== 2. PYRAMID RENDERER ====================
+  function getPyramidTierStyle(item, tIdx) {
+    // Classic multi-color when paper or default red, or harmonized tint when user picks a theme color!
+    if (!item.color || item.color === 'paper') {
+      return PYRAMID_TIER_DEFAULTS[tIdx % PYRAMID_TIER_DEFAULTS.length];
+    }
+    const pal = PALETTE_MAP[item.color] || PALETTE_MAP.red;
+    const bgSteps = [pal.soft, pal.bg, '#ffffff', '#faf8f4'];
+    return {
+      bg: bgSteps[tIdx % bgSteps.length],
+      accent: pal.accent,
+    };
+  }
+
   function renderPyramid(item) {
     const pal = PALETTE_MAP[item.color] || PALETTE_MAP.red;
     const el = document.createElement('div');
@@ -1247,7 +1749,7 @@
 
     const count = item.tiers.length;
     item.tiers.forEach((tier, tIdx) => {
-      const styleMeta = PYRAMID_TIER_DEFAULTS[tIdx % PYRAMID_TIER_DEFAULTS.length];
+      const styleMeta = getPyramidTierStyle(item, tIdx);
       const tierEl = document.createElement('div');
       tierEl.className = `pyramid-tier drop-zone ${tIdx === 0 ? 'is-top' : ''}`;
       const widthPct = Math.round(48 + (tIdx / Math.max(1, count - 1)) * 52);
@@ -1268,6 +1770,11 @@
       tier.chips.forEach((chip, cIdx) => {
         const chipEl = document.createElement('div');
         chipEl.className = 'pyramid-chip';
+        const chipPal = chip.color && chip.color !== 'paper' ? PALETTE_MAP[chip.color] : null;
+        if (chipPal) {
+          chipEl.style.background = chipPal.bg;
+          chipEl.style.borderColor = chipPal.accent;
+        }
 
         const actions = document.createElement('div');
         actions.className = 'pyramid-chip-actions';
@@ -1322,11 +1829,12 @@
           actions.appendChild(delBtn);
         }
 
-        const ta = makeEditableTextarea(
-          chip.text,
-          tIdx === 0 ? 'まとめ・いちばん大事なこと' : '書く...',
-          (val) => { chip.text = val; }
-        );
+        const ta = makeEditableBox({
+          item,
+          slot: chip,
+          placeholder: tIdx === 0 ? 'まとめ・いちばん大事なこと' : '書く...',
+          supportsPartColor: true,
+        });
         chipEl.append(actions, ta);
         if (chip.image) {
           chipEl.appendChild(makeSlotImage(chip.image, () => { chip.image = null; }));
@@ -1358,12 +1866,26 @@
   }
 
   // ==================== 3. VENN DIAGRAM RENDERER (SILKY SMOOTH AUTO-EXPANDING) ====================
+  function getVennTheme(item) {
+    return VENN_THEMES[item.color] || VENN_THEMES.blue;
+  }
+
   function buildVennEntryEl(vennEl, item, key, entry) {
     const rStyle = VENN_REGION_STYLES[key];
+    const vTheme = getVennTheme(item);
+    const customPal = entry.color && entry.color !== 'paper' ? PALETTE_MAP[entry.color] : null;
     const card = document.createElement('div');
     card.className = 'venn-entry';
-    card.style.setProperty('--entry-bg', rStyle.bg);
-    card.style.setProperty('--entry-border', rStyle.border);
+    if (customPal) {
+      card.style.setProperty('--entry-bg', customPal.bg);
+      card.style.setProperty('--entry-border', customPal.accent);
+    } else if (key === 'ab') {
+      card.style.setProperty('--entry-bg', vTheme.abBg);
+      card.style.setProperty('--entry-border', vTheme.abBorder);
+    } else {
+      card.style.setProperty('--entry-bg', rStyle.bg);
+      card.style.setProperty('--entry-border', rStyle.border);
+    }
 
     const delBtn = document.createElement('button');
     delBtn.className = 'mini-circle-btn danger venn-entry-del';
@@ -1380,14 +1902,13 @@
       scheduleSave();
     });
 
-    const ta = makeEditableTextarea(
-      entry.text,
-      key.length >= 2 ? '共通すること' : 'ちがい・特徴',
-      (val) => {
-        entry.text = val;
-        layoutVennElement(vennEl, item, true);
-      }
-    );
+    const ta = makeEditableBox({
+      item,
+      slot: entry,
+      placeholder: key.length >= 2 ? '共通すること' : 'ちがい・特徴',
+      supportsPartColor: true,
+      onChange: () => layoutVennElement(vennEl, item, true),
+    });
     card.append(delBtn, ta);
     if (entry.image) {
       card.appendChild(makeSlotImage(entry.image, () => { entry.image = null; }));
@@ -1397,6 +1918,7 @@
 
   function renderVenn(item) {
     const pal = PALETTE_MAP[item.color] || PALETTE_MAP.blue;
+    const vTheme = getVennTheme(item);
     const is3 = item.circleCount === 3;
     const el = document.createElement('div');
     el.className = 'board-item venn-tool';
@@ -1417,13 +1939,13 @@
     // Editable Circle Titles
     const titleKeys = is3
       ? [
-          { key: 'a', color: '#427db5' },
-          { key: 'b', color: '#b58122' },
-          { key: 'c', color: '#b9555d' },
+          { key: 'a', color: vTheme.a },
+          { key: 'b', color: vTheme.b },
+          { key: 'c', color: vTheme.c },
         ]
       : [
-          { key: 'a', color: '#427db5' },
-          { key: 'b', color: '#b58122' },
+          { key: 'a', color: vTheme.a },
+          { key: 'b', color: vTheme.b },
         ];
 
     for (const tp of titleKeys) {
@@ -1485,7 +2007,6 @@
         item.regions[key].push(newEntry);
         const { card, ta } = buildVennEntryEl(el, item, key, newEntry);
         entriesWrap.appendChild(card);
-        autoResizeTextarea(ta);
         layoutVennElement(el, item, true);
         ta.focus();
         scheduleSave();
@@ -1610,11 +2131,12 @@
       const bTop = Math.round(Math.max(cy - R + 54, cy - hB / 2 + 12));
       const abTop = Math.round(cy - hAB / 2);
 
+      const vTheme = getVennTheme(item);
       targetLayout = {
         is3: false, stageW, stageH,
         circles: [
-          { cx: cxA, cy, r: R, fill: '#528fc7' },
-          { cx: cxB, cy, r: R, fill: '#cf9938' },
+          { cx: cxA, cy, r: R, fill: vTheme.a },
+          { cx: cxB, cy, r: R, fill: vTheme.b },
         ],
         titles: {
           a: { x: aCenterX, y: cy - R + 22 },
@@ -1671,12 +2193,13 @@
       const acTop = Math.round(Math.max(aTop + h.a + gapY, cyTop + R * 0.36));
       const bcTop = Math.round(Math.max(bTop + h.b + gapY, cyTop + R * 0.36));
 
+      const vTheme = getVennTheme(item);
       targetLayout = {
         is3: true, stageW, stageH,
         circles: [
-          { cx: centerX - dx, cy: cyTop, r: R, fill: '#528fc7' },
-          { cx: centerX + dx, cy: cyTop, r: R, fill: '#cf9938' },
-          { cx: centerX,      cy: cyBot, r: R, fill: '#cf6b73' },
+          { cx: centerX - dx, cy: cyTop, r: R, fill: vTheme.a },
+          { cx: centerX + dx, cy: cyTop, r: R, fill: vTheme.b },
+          { cx: centerX,      cy: cyBot, r: R, fill: vTheme.c },
         ],
         titles: {
           a: { x: aCenterX, y: cyTop - R + 22 },
@@ -1751,6 +2274,8 @@
     }
     circles.forEach((c, i) => {
       const el = existing[i];
+      el.setAttribute('fill', c.fill);
+      el.setAttribute('stroke', c.fill);
       el.setAttribute('cx', c.cx.toFixed(1));
       el.setAttribute('cy', c.cy.toFixed(1));
       el.setAttribute('r', c.r.toFixed(1));
@@ -1781,7 +2306,10 @@
     grid.className = `split-grid count-${item.sectors.length}`;
 
     item.sectors.forEach((sec, sIdx) => {
-      const sc = SPLIT_SECTOR_COLORS[sIdx % SPLIT_SECTOR_COLORS.length];
+      const useHarmonized = item.color && item.color !== 'paper' && item.color !== 'green';
+      const sc = useHarmonized
+        ? { bg: pal.bg, border: pal.soft, accent: pal.accent }
+        : SPLIT_SECTOR_COLORS[sIdx % SPLIT_SECTOR_COLORS.length];
       const secEl = document.createElement('div');
       secEl.className = 'split-sector drop-zone';
       secEl.style.setProperty('--sector-bg', sc.bg);
@@ -1806,6 +2334,11 @@
       sec.cards.forEach((cardData, cIdx) => {
         const cardEl = document.createElement('div');
         cardEl.className = 'split-sector-card';
+        const cPal = cardData.color && cardData.color !== 'paper' ? PALETTE_MAP[cardData.color] : null;
+        if (cPal) {
+          cardEl.style.background = cPal.bg;
+          cardEl.style.borderColor = cPal.accent;
+        }
 
         const delBtn = document.createElement('button');
         delBtn.className = 'mini-circle-btn danger venn-entry-del';
@@ -1819,11 +2352,12 @@
           scheduleSave();
         });
 
-        const ta = makeEditableTextarea(
-          cardData.text,
-          '調べたこと・気づき...',
-          (val) => { cardData.text = val; }
-        );
+        const ta = makeEditableBox({
+          item,
+          slot: cardData,
+          placeholder: '調べたこと・気づき...',
+          supportsPartColor: true,
+        });
         cardEl.append(delBtn, ta);
         if (cardData.image) {
           cardEl.appendChild(makeSlotImage(cardData.image, () => { cardData.image = null; }));
@@ -1862,14 +2396,12 @@
     el.dataset.targetId = item.id;
     el.dataset.zoneType = 'bubble';
 
-    const ta = makeEditableTextarea(
-      item.text,
-      item.isRoot ? '中心のテーマ' : 'つながること',
-      (val) => {
-        item.text = val;
-        renderWebbingConnections();
-      }
-    );
+    const ta = makeEditableBox({
+      item,
+      slot: item,
+      placeholder: item.isRoot ? '中心のテーマ' : 'つながること',
+      onChange: () => renderWebbingConnections(),
+    });
     el.appendChild(ta);
 
     if (item.image) {
@@ -1954,11 +2486,11 @@
     dragBar.className = 'item-drag-bar';
     dragBar.innerHTML = `<span class="item-badge">□ メモ</span><span>⠿</span>`;
 
-    const ta = makeEditableTextarea(
-      item.text,
-      '調べたことやメモを書く...',
-      (val) => { item.text = val; }
-    );
+    const ta = makeEditableBox({
+      item,
+      slot: item,
+      placeholder: '調べたことやメモを書く...',
+    });
 
     const hint = document.createElement('div');
     hint.className = 'sticky-hint';
@@ -1970,8 +2502,11 @@
   }
 
   function renderImageCard(item) {
+    const pal = PALETTE_MAP[item.color] || PALETTE_MAP.paper;
     const el = document.createElement('div');
     el.className = 'board-item media-card';
+    el.style.setProperty('--theme-bg', pal.bg);
+    el.style.setProperty('--accent-color', pal.accent);
 
     const dragBar = document.createElement('div');
     dragBar.className = 'item-drag-bar';
@@ -1984,11 +2519,14 @@
     img.alt = item.caption || '画像';
     wrap.appendChild(img);
 
-    const ta = makeEditableTextarea(
-      item.caption,
-      '写真のメモ・説明...',
-      (val) => { item.caption = val; }
-    );
+    const ta = makeEditableBox({
+      item,
+      slot: item,
+      textKey: 'caption',
+      htmlKey: 'captionHtml',
+      fontSizeKey: 'captionFontSize',
+      placeholder: '写真のメモ・説明...',
+    });
 
     el.append(dragBar, wrap, ta);
     attachSelectAndDrag(el, el, item);
@@ -1996,8 +2534,11 @@
   }
 
   function renderVideoCard(item) {
+    const pal = PALETTE_MAP[item.color] || PALETTE_MAP.paper;
     const el = document.createElement('div');
     el.className = 'board-item media-card';
+    el.style.setProperty('--theme-bg', pal.bg);
+    el.style.setProperty('--accent-color', pal.accent);
 
     const dragBar = document.createElement('div');
     dragBar.className = 'item-drag-bar';
@@ -2039,11 +2580,14 @@
       el.append(dragBar, link);
     }
 
-    const ta = makeEditableTextarea(
-      item.caption,
-      '動画からわかったこと...',
-      (val) => { item.caption = val; }
-    );
+    const ta = makeEditableBox({
+      item,
+      slot: item,
+      textKey: 'caption',
+      htmlKey: 'captionHtml',
+      fontSizeKey: 'captionFontSize',
+      placeholder: '動画からわかったこと...',
+    });
     el.appendChild(ta);
 
     attachSelectAndDrag(el, dragBar, item);
@@ -2054,42 +2598,24 @@
     return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
-  // ==================== CONTEXTUAL TOOLBAR ====================
+  // ==================== CONTEXTUAL TOOLBAR (COMPACT POPOVER STYLE) ====================
   function renderContextBar() {
     const item = state.items.find(i => i.id === selectedId);
     if (!item) {
       contextBar.classList.add('hidden');
+      closePopovers();
       return;
     }
     contextBar.classList.remove('hidden');
 
-    // Colors
-    contextColors.innerHTML = '';
-    const supportsColor = ['jellyfish', 'pyramid', 'venn', 'split', 'bubble', 'sticky'].includes(item.type);
-    contextColors.classList.toggle('hidden', !supportsColor);
+    syncColorPopoverUI();
+    syncFontPopoverUI();
 
-    if (supportsColor) {
-      for (const pal of PALETTE) {
-        const sw = document.createElement('button');
-        sw.className = `swatch-btn ${item.color === pal.id ? 'active' : ''}`;
-        sw.style.background = pal.id === 'paper' ? '#ffffff' : pal.soft;
-        sw.style.boxShadow = `inset 0 0 0 2px ${pal.accent}`;
-        sw.title = pal.name;
-        sw.addEventListener('click', () => {
-          pushUndo();
-          item.color = pal.id;
-          renderAll();
-          scheduleSave();
-        });
-        contextColors.appendChild(sw);
-      }
-    }
-
-    // Tool-specific controls (variable counts!)
+    // Compact tool-specific controls
     contextExtras.innerHTML = '';
 
     if (item.type === 'jellyfish') {
-      const addBtn = makeCtxBtn('＋ 足をふやす', () => {
+      const addBtn = makeCtxBtn('＋足', () => {
         if (item.legs.length >= 8) return showToast('足は8本まで増やせます');
         pushUndo();
         const pos = getNextJellyLegPos(item);
@@ -2097,14 +2623,14 @@
         renderAll();
         scheduleSave();
       });
-      const subBtn = makeCtxBtn('− 足をへらす', () => {
+      const subBtn = makeCtxBtn('−足', () => {
         if (item.legs.length <= 1) return showToast('足は1本以上必要です');
         pushUndo();
         item.legs.pop();
         renderAll();
         scheduleSave();
       });
-      const alignBtn = makeCtxBtn('足をそろえる', () => {
+      const alignBtn = makeCtxBtn('そろえる', () => {
         pushUndo();
         alignJellyLegs(item);
         renderAll();
@@ -2113,7 +2639,7 @@
       });
       contextExtras.append(addBtn, subBtn, alignBtn);
     } else if (item.type === 'pyramid') {
-      const addBtn = makeCtxBtn('＋ 段をふやす', () => {
+      const addBtn = makeCtxBtn('＋段', () => {
         if (item.tiers.length >= 4) return showToast('4段まで増やせます');
         pushUndo();
         const def = PYRAMID_TIER_DEFAULTS[item.tiers.length] || { label: `段 ${item.tiers.length + 1}` };
@@ -2121,7 +2647,7 @@
         renderAll();
         scheduleSave();
       });
-      const subBtn = makeCtxBtn('− 段をへらす', () => {
+      const subBtn = makeCtxBtn('−段', () => {
         if (item.tiers.length <= 2) return showToast('2段以上必要です');
         pushUndo();
         item.tiers.pop();
@@ -2130,14 +2656,14 @@
       });
       contextExtras.append(addBtn, subBtn);
     } else if (item.type === 'venn') {
-      const b2 = makeCtxBtn('2つの円', () => {
+      const b2 = makeCtxBtn('2円', () => {
         if (item.circleCount === 2) return;
         pushUndo();
         item.circleCount = 2;
         renderAll();
         scheduleSave();
       }, item.circleCount === 2);
-      const b3 = makeCtxBtn('3つの円', () => {
+      const b3 = makeCtxBtn('3円', () => {
         if (item.circleCount === 3) return;
         pushUndo();
         item.circleCount = 3;
@@ -2147,9 +2673,9 @@
       contextExtras.append(b2, b3);
     } else if (item.type === 'split') {
       const specs = [
-        { n: 2, label: '2 (T)' },
-        { n: 3, label: '3 (Y)' },
-        { n: 4, label: '4 (X)' },
+        { n: 2, label: '2(T)' },
+        { n: 3, label: '3(Y)' },
+        { n: 4, label: '4(X)' },
         { n: 5, label: '5' },
       ];
       for (const sp of specs) {
@@ -2174,7 +2700,7 @@
     }
 
     if (Math.abs((item.scale || 1) - 1) > 0.03) {
-      const resetSizeBtn = makeCtxBtn(`サイズ戻す (${Math.round((item.scale || 1) * 100)}%)`, () => {
+      const resetSizeBtn = makeCtxBtn(`${Math.round((item.scale || 1) * 100)}%戻す`, () => {
         pushUndo();
         item.scale = 1;
         renderAll();
@@ -2185,7 +2711,7 @@
 
     const hasExtras = contextExtras.children.length > 0;
     contextExtras.classList.toggle('hidden', !hasExtras);
-    contextExtraDivider.classList.toggle('hidden', !hasExtras || !supportsColor);
+    contextExtraDivider.classList.toggle('hidden', !hasExtras);
   }
 
   function makeCtxBtn(label, onClick, isActive = false) {
@@ -2196,28 +2722,56 @@
     return b;
   }
 
-  // ==================== PAN, ZOOM, AND FIT ====================
+  // ==================== PAN, ZOOM, PINCH & FIT ====================
   function setupViewportPanZoom() {
     let isPanning = false;
     let startX = 0;
     let startY = 0;
     let origPanX = 0;
     let origPanY = 0;
+    const activePointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let pinchMidScreenX = 0;
+    let pinchMidScreenY = 0;
+    let pinchWorldX = 0;
+    let pinchWorldY = 0;
 
     viewport.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.board-item, .empty-guide-card, .nudge-pill')) return;
-      // Clicking empty canvas deselects
-      if (selectedId !== null) {
-        selectedId = null;
-        itemsLayer.querySelectorAll('.board-item.selected').forEach(el => el.classList.remove('selected'));
-        renderContextBar();
-      }
-      moreMenu.classList.add('hidden');
-      supporterPicker.classList.add('hidden');
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
       if (cameraTweenRaf) {
         cancelAnimationFrame(cameraTweenRaf);
         cameraTweenRaf = null;
       }
+
+      // Two-finger pinch-to-zoom on touchscreens (tablets & portrait phones!)
+      if (activePointers.size === 2) {
+        isPanning = false;
+        viewport.classList.remove('panning');
+        const pts = Array.from(activePointers.values());
+        const rect = viewport.getBoundingClientRect();
+        pinchStartDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        pinchStartZoom = state.zoom;
+        pinchMidScreenX = (pts[0].x + pts[1].x) / 2 - rect.left;
+        pinchMidScreenY = (pts[0].y + pts[1].y) / 2 - rect.top;
+        pinchWorldX = (pinchMidScreenX - state.panX) / state.zoom;
+        pinchWorldY = (pinchMidScreenY - state.panY) / state.zoom;
+        return;
+      }
+
+      // Clicking empty canvas deselects & closes popovers
+      if (selectedId !== null) {
+        selectedId = null;
+        activeTextCtx = null;
+        savedSelection = null;
+        itemsLayer.querySelectorAll('.board-item.selected').forEach(el => el.classList.remove('selected'));
+        renderContextBar();
+      }
+      closePopovers();
+      moreMenu.classList.add('hidden');
+      supporterPicker.classList.add('hidden');
 
       isPanning = true;
       startX = e.clientX;
@@ -2228,18 +2782,39 @@
     });
 
     window.addEventListener('pointermove', (e) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (activePointers.size === 2 && pinchStartDist > 0) {
+        const pts = Array.from(activePointers.values());
+        const rect = viewport.getBoundingClientRect();
+        const curDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const curMidX = (pts[0].x + pts[1].x) / 2 - rect.left;
+        const curMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
+        const nextZoom = Math.min(1.8, Math.max(0.32, pinchStartZoom * (curDist / pinchStartDist)));
+        state.zoom = nextZoom;
+        state.panX = curMidX - pinchWorldX * nextZoom;
+        state.panY = curMidY - pinchWorldY * nextZoom;
+        applyWorldTransform();
+        return;
+      }
       if (!isPanning) return;
       state.panX = origPanX + (e.clientX - startX);
       state.panY = origPanY + (e.clientY - startY);
       applyWorldTransform();
     });
 
-    window.addEventListener('pointerup', () => {
+    const endPointer = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
       if (!isPanning) return;
       isPanning = false;
       viewport.classList.remove('panning');
       scheduleSave();
-    });
+    };
+
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
 
     viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -2577,10 +3152,29 @@
     return SUPPORTER_CHARS[state.supporterChar] || SUPPORTER_CHARS.owl;
   }
 
+  function renderMinimapVisibility() {
+    if (!minimapPanel) return;
+    minimapPanel.classList.toggle('hidden', !state.minimapVisible);
+    if (btnMapTogglePill) btnMapTogglePill.classList.toggle('active', state.minimapVisible);
+    if (menuMinimapCheck) menuMinimapCheck.textContent = state.minimapVisible ? '✓' : '';
+    if (state.minimapVisible) renderMinimap();
+  }
+
+  function setCleanMode(on) {
+    cleanMode = Boolean(on);
+    document.body.classList.toggle('clean-mode', cleanMode);
+    btnExitCleanMode.classList.toggle('hidden', !cleanMode);
+    if (cleanMode) {
+      closePopovers();
+      moreMenu.classList.add('hidden');
+      supporterPicker.classList.add('hidden');
+    }
+  }
+
   function renderSupporterUI() {
     const ch = getSupporterChar();
     supporterWidget.classList.toggle('hidden', !state.supporterEnabled);
-    btnToggleSupporter.classList.toggle('active', state.supporterEnabled);
+    if (menuSupporterCheck) menuSupporterCheck.textContent = state.supporterEnabled ? '✓' : '';
     supporterSvgHost.innerHTML = ch.svg;
     supporterNamePill.textContent = ch.name;
 
@@ -3083,8 +3677,9 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
         ctx.stroke();
 
         ctx.fillStyle = '#2f2c27';
-        ctx.font = '700 16px "Zen Maru Gothic", "Noto Sans JP", sans-serif';
-        drawWrappedText(ctx, item.headText || 'まとめ', bx + domeW / 2, by + 22, domeW - 44, 22, 'center');
+        const headFs = item.headFontSize || (state.baseFontSize || 14) + 2;
+        ctx.font = `700 ${headFs}px "Zen Maru Gothic", "Noto Sans JP", sans-serif`;
+        drawWrappedText(ctx, item.headText || 'まとめ', bx + domeW / 2, by + 22, domeW - 44, Math.round(headFs * 1.4), 'center');
 
         // Freely positioned leg cards
         for (const leg of item.legs) {
@@ -3093,17 +3688,19 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
           const ch = cardEl ? cardEl.offsetHeight : (leg.image ? 190 : 120);
           const lx = bx + leg.ox;
           const ly = by + leg.oy;
+          const legPal = leg.color && leg.color !== 'paper' ? PALETTE_MAP[leg.color] : null;
 
           drawRoundedRect(ctx, lx, ly, cw, ch, { tl: 14, tr: 14, br: 24, bl: 24 });
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = legPal ? legPal.bg : '#ffffff';
           ctx.fill();
-          ctx.strokeStyle = pal.accent;
+          ctx.strokeStyle = legPal ? legPal.accent : pal.accent;
           ctx.lineWidth = 1.8;
           ctx.stroke();
 
+          const legFs = leg.fontSize || state.baseFontSize || 14;
           ctx.fillStyle = '#2f2c27';
-          ctx.font = '400 13px "Noto Sans JP", sans-serif';
-          const textEndY = drawWrappedText(ctx, leg.text, lx + 12, ly + 18, cw - 24, 19, 'left');
+          ctx.font = `400 ${legFs}px "Noto Sans JP", sans-serif`;
+          const textEndY = drawWrappedText(ctx, leg.text, lx + 12, ly + 18, cw - 24, Math.round(legFs * 1.45), 'left');
           if (leg.image) {
             const im = await loadImg(leg.image);
             if (im) ctx.drawImage(im, lx + 10, Math.min(textEndY + 4, ly + ch - 96), cw - 20, 84);
@@ -3121,7 +3718,7 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
         const count = item.tiers.length;
         for (let t = 0; t < count; t++) {
           const tier = item.tiers[t];
-          const meta = PYRAMID_TIER_DEFAULTS[t % PYRAMID_TIER_DEFAULTS.length];
+          const meta = getPyramidTierStyle(item, t);
           const tw = Math.round((r.w - 36) * (0.48 + (t / Math.max(1, count - 1)) * 0.52));
           const tx = bx + (r.w - tw) / 2;
           const th = 76;
@@ -3139,9 +3736,10 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
           ctx.fillText(tier.label, tx + tw / 2, curY + 8);
 
           const joined = tier.chips.map(c => c.text).filter(Boolean).join(' ／ ');
+          const chipFs = (tier.chips[0] && tier.chips[0].fontSize) || state.baseFontSize || 13;
           ctx.fillStyle = '#2f2c27';
-          ctx.font = '500 13px "Noto Sans JP", sans-serif';
-          drawWrappedText(ctx, joined, tx + tw / 2, curY + 28, tw - 32, 18, 'center');
+          ctx.font = `500 ${chipFs}px "Noto Sans JP", sans-serif`;
+          drawWrappedText(ctx, joined, tx + tw / 2, curY + 28, tw - 32, Math.round(chipFs * 1.4), 'center');
           curY += th + 10;
         }
       } else if (item.type === 'venn') {
@@ -3154,6 +3752,7 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
 
         const vennEl = itemsLayer.querySelector(`[data-id="${item.id}"]`);
         const vl = vennEl && vennEl._vennLayout;
+        const vTheme = getVennTheme(item);
         const sx = bx + 14;
         const sy = by + 32;
 
@@ -3170,17 +3769,19 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
 
           ctx.font = '700 14px "Zen Maru Gothic", "Noto Sans JP", sans-serif';
           ctx.textAlign = 'center';
-          const titleColors = { a: '#427db5', b: '#b58122', c: '#b9555d' };
+          const titleColors = { a: vTheme.a, b: vTheme.b, c: vTheme.c };
           for (const [tk, tp] of Object.entries(vl.titles)) {
             ctx.fillStyle = titleColors[tk] || '#2f2c27';
             ctx.fillText(item.titles[tk] || '', sx + tp.x, sy + tp.y);
           }
 
           ctx.fillStyle = '#2f2c27';
-          ctx.font = '400 12.5px "Noto Sans JP", sans-serif';
           for (const [rk, rp] of Object.entries(vl.regions)) {
-            const lines = (item.regions[rk] || []).map(e => e.text).filter(Boolean).join('\n');
-            if (lines) drawWrappedText(ctx, lines, sx + rp.x, sy + rp.y, rp.w - 16, 17, 'center');
+            const arr = item.regions[rk] || [];
+            const vFs = (arr[0] && arr[0].fontSize) || Math.max(12, (state.baseFontSize || 14) - 1);
+            ctx.font = `400 ${vFs}px "Noto Sans JP", sans-serif`;
+            const lines = arr.map(e => e.text).filter(Boolean).join('\n');
+            if (lines) drawWrappedText(ctx, lines, sx + rp.x, sy + rp.y, rp.w - 16, Math.round(vFs * 1.4), 'center');
           }
         }
       } else if (item.type === 'split') {
@@ -3196,8 +3797,11 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
         const rows = Math.ceil(secs.length / 2);
         const cellW = (r.w - 38) / cols;
         const cellH = (r.h - 48 - (rows - 1) * 10) / rows;
+        const useHarmonized = item.color && item.color !== 'paper' && item.color !== 'green';
         secs.forEach((sec, idx) => {
-          const sc = SPLIT_SECTOR_COLORS[idx % SPLIT_SECTOR_COLORS.length];
+          const sc = useHarmonized
+            ? { bg: pal.bg, border: pal.soft, accent: pal.accent }
+            : SPLIT_SECTOR_COLORS[idx % SPLIT_SECTOR_COLORS.length];
           const col = idx % 2;
           const row = Math.floor(idx / 2);
           const isLastOdd = secs.length % 2 === 1 && idx === secs.length - 1;
@@ -3217,10 +3821,11 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
           ctx.textAlign = 'left';
           ctx.fillText(sec.title || '', sx + 12, sy + 12);
 
+          const sFs = (sec.cards[0] && sec.cards[0].fontSize) || state.baseFontSize || 13;
           ctx.fillStyle = '#2f2c27';
-          ctx.font = '400 12.5px "Noto Sans JP", sans-serif';
+          ctx.font = `400 ${sFs}px "Noto Sans JP", sans-serif`;
           const text = sec.cards.map(c => c.text).filter(Boolean).join('\n');
-          drawWrappedText(ctx, text, sx + 12, sy + 36, sw - 24, 18, 'left');
+          drawWrappedText(ctx, text, sx + 12, sy + 36, sw - 24, Math.round(sFs * 1.42), 'left');
         });
       } else if (item.type === 'bubble') {
         drawRoundedRect(ctx, bx, by, r.w, r.h, r.h / 2);
@@ -3230,9 +3835,10 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
         ctx.lineWidth = item.isRoot ? 2.8 : 2.2;
         ctx.stroke();
 
+        const bFs = item.fontSize || state.baseFontSize || 14;
         ctx.fillStyle = '#2f2c27';
-        ctx.font = '700 14px "Zen Maru Gothic", "Noto Sans JP", sans-serif';
-        drawWrappedText(ctx, item.text || '', bx + r.w / 2, by + 18, r.w - 30, 20, 'center');
+        ctx.font = `700 ${bFs}px "Zen Maru Gothic", "Noto Sans JP", sans-serif`;
+        drawWrappedText(ctx, item.text || '', bx + r.w / 2, by + 18, r.w - 30, Math.round(bFs * 1.45), 'center');
       } else if (item.type === 'sticky') {
         drawRoundedRect(ctx, bx, by, r.w, r.h, 14);
         ctx.fillStyle = pal.bg;
@@ -3241,14 +3847,15 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
         ctx.lineWidth = 1.8;
         ctx.stroke();
 
+        const stFs = item.fontSize || state.baseFontSize || 14;
         ctx.fillStyle = '#2f2c27';
-        ctx.font = '400 13.5px "Noto Sans JP", sans-serif';
-        drawWrappedText(ctx, item.text || '', bx + 12, by + 28, r.w - 24, 20, 'left');
+        ctx.font = `400 ${stFs}px "Noto Sans JP", sans-serif`;
+        drawWrappedText(ctx, item.text || '', bx + 12, by + 28, r.w - 24, Math.round(stFs * 1.48), 'left');
       } else if (item.type === 'image') {
         drawRoundedRect(ctx, bx, by, r.w, r.h, 16);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = pal.bg;
         ctx.fill();
-        ctx.strokeStyle = '#cfc7b8';
+        ctx.strokeStyle = pal.accent;
         ctx.lineWidth = 1.8;
         ctx.stroke();
         const im = await loadImg(item.src);
@@ -3256,15 +3863,16 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
           ctx.drawImage(im, bx + 10, by + 28, r.w - 20, Math.min(200, r.h - 60));
         }
         if (item.caption) {
+          const capFs = item.captionFontSize || state.baseFontSize || 13;
           ctx.fillStyle = '#2f2c27';
-          ctx.font = '400 12.5px "Noto Sans JP", sans-serif';
-          drawWrappedText(ctx, item.caption, bx + 12, by + r.h - 26, r.w - 24, 18, 'left');
+          ctx.font = `400 ${capFs}px "Noto Sans JP", sans-serif`;
+          drawWrappedText(ctx, item.caption, bx + 12, by + r.h - 26, r.w - 24, Math.round(capFs * 1.4), 'left');
         }
       } else if (item.type === 'video') {
         drawRoundedRect(ctx, bx, by, r.w, r.h, 16);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = pal.bg;
         ctx.fill();
-        ctx.strokeStyle = '#cfc7b8';
+        ctx.strokeStyle = pal.accent;
         ctx.lineWidth = 1.8;
         ctx.stroke();
         drawRoundedRect(ctx, bx + 12, by + 30, r.w - 24, 90, 10);
@@ -3414,11 +4022,136 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     });
     btnZoomReset.addEventListener('click', () => fitViewToItems(true));
     document.getElementById('btnFitAll').addEventListener('click', () => fitViewToItems(true));
-    document.getElementById('btnMinimapFit').addEventListener('click', () => fitViewToItems(true));
     lostReturnPill.addEventListener('click', () => fitViewToItems(true));
 
-    // Supporter Toggle, Prompt Trigger, Character Picker, Optional Gemini API Key
+    // Clean Mode ("すっきり表示")
+    btnCleanMode.addEventListener('click', () => {
+      setCleanMode(true);
+      showToast('すっきり表示にしました（右上の「もどす」で戻れます）');
+    });
+    btnExitCleanMode.addEventListener('click', () => setCleanMode(false));
+
+    // Minimap Toggle (Bottom-right pill, collapse ×, and overflow menu)
+    const toggleMinimap = () => {
+      state.minimapVisible = !state.minimapVisible;
+      renderMinimapVisibility();
+      scheduleSave();
+    };
+    btnMapTogglePill.addEventListener('click', toggleMinimap);
+    document.getElementById('btnMinimapCollapse').addEventListener('click', () => {
+      state.minimapVisible = false;
+      renderMinimapVisibility();
+      scheduleSave();
+    });
+    document.getElementById('btnToggleMinimap').addEventListener('click', () => {
+      moreMenu.classList.add('hidden');
+      toggleMinimap();
+    });
+
+    // Global Font Align shortcut from More Menu
+    document.getElementById('btnGlobalFontAlign').addEventListener('click', () => {
+      moreMenu.classList.add('hidden');
+      closePopovers();
+      fontScope = 'all';
+      syncFontPopoverUI();
+      fontPopover.classList.remove('hidden');
+      btnOpenFontPop.classList.add('open');
+    });
+
+    // Track highlighted text selection inside editable boxes (for "選択文字" slider!)
+    document.addEventListener('selectionchange', () => {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      const range = sel.getRangeAt(0);
+      const anc = range.commonAncestorContainer;
+      const hostEl = anc.nodeType === Node.ELEMENT_NODE
+        ? anc.closest('.editable-box')
+        : anc.parentElement && anc.parentElement.closest('.editable-box');
+      if (hostEl && !range.collapsed) {
+        savedSelection = { el: hostEl, range: range.cloneRange() };
+        if (hostEl._textMeta) {
+          const m = hostEl._textMeta;
+          activeTextCtx = { ...m, el: hostEl };
+        }
+        tabFontSelection.disabled = false;
+        if (!fontPopover.classList.contains('hidden')) {
+          fontScope = 'selection';
+          syncFontPopoverUI();
+        }
+      }
+    });
+
+    // Prevent clicking toolbar/popovers from clearing text highlight!
+    [contextBar, colorPopover, fontPopover].forEach(panel => {
+      panel.addEventListener('mousedown', (e) => {
+        if (e.target.tagName !== 'INPUT') e.preventDefault();
+      });
+    });
+
+    // Color Popover toggle & scope tabs
+    btnOpenColorPop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasHidden = colorPopover.classList.contains('hidden');
+      closePopovers();
+      if (wasHidden) {
+        syncColorPopoverUI();
+        colorPopover.classList.remove('hidden');
+        btnOpenColorPop.classList.add('open');
+      }
+    });
+
+    colorScopeTabs.querySelectorAll('.scope-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        colorScope = tab.dataset.colorScope;
+        syncColorPopoverUI();
+      });
+    });
+
+    // Font Slider Popover toggle, scope tabs & live range slider
+    btnOpenFontPop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasHidden = fontPopover.classList.contains('hidden');
+      closePopovers();
+      if (wasHidden) {
+        syncFontPopoverUI();
+        fontPopover.classList.remove('hidden');
+        btnOpenFontPop.classList.add('open');
+      }
+    });
+
+    fontScopeTabs.querySelectorAll('.scope-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        if (tab.disabled) return;
+        fontScope = tab.dataset.fontScope;
+        syncFontPopoverUI();
+      });
+    });
+
+    let fontSliderUndoPushed = false;
+    fontSizeSlider.addEventListener('pointerdown', () => {
+      fontSliderUndoPushed = false;
+    });
+    fontSizeSlider.addEventListener('input', () => {
+      if (!fontSliderUndoPushed) {
+        pushUndo();
+        fontSliderUndoPushed = true;
+      }
+      const px = parseInt(fontSizeSlider.value, 10);
+      applyFontSizeByScope(px);
+    });
+
+    document.getElementById('btnAlignAllNow').addEventListener('click', () => {
+      pushUndo();
+      const px = parseInt(fontSizeSlider.value, 10) || state.baseFontSize || 14;
+      fontScope = 'all';
+      applyFontSizeByScope(px, 'all');
+      syncFontPopoverUI();
+      showToast(`ボード全体の文字を ${px}px にそろえました`);
+    });
+
+    // Supporter Toggle (from More Menu), Prompt Trigger, Character Picker, Optional Gemini API Key
     btnToggleSupporter.addEventListener('click', () => {
+      moreMenu.classList.add('hidden');
       state.supporterEnabled = !state.supporterEnabled;
       if (!state.supporterEnabled) {
         supporterBubble.classList.add('hidden');
@@ -3426,7 +4159,7 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
       }
       renderSupporterUI();
       scheduleSave();
-      showToast(state.supporterEnabled ? '思考サポーターを登場させました' : '思考サポーターをかくしました');
+      showToast(state.supporterEnabled ? '探究サポーターを登場させました' : '探究サポーターをかくしました');
     });
 
     document.getElementById('btnSupporterAvatar').addEventListener('click', (e) => {
@@ -3576,7 +4309,11 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
 
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
-      const editing = e.target.matches('input, textarea');
+      const editing = e.target.matches('input, textarea') || e.target.isContentEditable;
+      if (e.key === 'Escape' && cleanMode) {
+        setCleanMode(false);
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !editing) {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -3605,15 +4342,18 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     boardTitleInput.value = state.title;
     if (typeof state.supporterEnabled !== 'boolean') state.supporterEnabled = true;
     if (!state.supporterChar) state.supporterChar = 'owl';
+    if (typeof state.baseFontSize !== 'number') state.baseFontSize = 14;
+    if (typeof state.minimapVisible !== 'boolean') state.minimapVisible = window.innerWidth >= 780;
 
     if (!loaded) {
       const rect = viewport.getBoundingClientRect();
       state.panX = rect.width / 2 - 2000;
       state.panY = rect.height / 2 - 1500;
-      state.zoom = 1;
+      state.zoom = rect.width < 640 ? 0.72 : 1;
     }
 
     renderSupporterUI();
+    renderMinimapVisibility();
     applyWorldTransform();
     renderAll();
     updateHistoryButtons();
