@@ -676,6 +676,7 @@
         el.style.left = `${item.x}px`;
         el.style.top = `${item.y}px`;
         el.style.transform = sc === 1 ? '' : `scale(${sc})`;
+        applyItemCustomDimensions(el, item);
         if (item.id === selectedId) el.classList.add('selected');
         if (justSpawnedIds.has(item.id)) el.classList.add('just-spawned');
         attachCornerResizeHandles(el, item);
@@ -694,18 +695,51 @@
     renderMinimap();
   }
 
-  // ==================== 4-CORNER RESIZE HANDLES ====================
+  // ==================== 8-POINT FREEFORM SHAPE & SIZE DEFORMATION ====================
+  function applyItemCustomDimensions(el, item) {
+    if (item.type === 'venn' || item.type === 'jellyfish') return;
+    if (item.customW) {
+      el.style.width = `${item.customW}px`;
+      el.style.maxWidth = 'none';
+    }
+    if (item.customH) {
+      if (item.type === 'image') {
+        el.style.height = `${item.customH}px`;
+        el.classList.add('has-custom-h');
+      } else {
+        el.style.minHeight = `${item.customH}px`;
+      }
+    } else if (item.type === 'image') {
+      el.style.height = '';
+      el.classList.remove('has-custom-h');
+    }
+  }
+
+  function getItemMinSize(item) {
+    switch (item.type) {
+      case 'sticky':    return { minW: 130, minH: 76,  maxW: 960,  maxH: 760 };
+      case 'bubble':    return { minW: 110, minH: 56,  maxW: 860,  maxH: 640 };
+      case 'image':     return { minW: 150, minH: 120, maxW: 960,  maxH: 820 };
+      case 'video':     return { minW: 200, minH: 150, maxW: 960,  maxH: 720 };
+      case 'pyramid':   return { minW: 300, minH: 210, maxW: 1200, maxH: 960 };
+      case 'split':     return { minW: 300, minH: 200, maxW: 1240, maxH: 980 };
+      case 'venn':      return { minW: 340, minH: 240, maxW: 1360, maxH: 1120 };
+      case 'jellyfish': return { minW: 240, minH: 200, maxW: 1500, maxH: 1100 };
+      default:          return { minW: 140, minH: 90,  maxW: 1000, maxH: 800 };
+    }
+  }
+
   function getUnscaledItemBox(el, item) {
     if (item.type === 'jellyfish') {
       ensureJellyLegPositions(item);
       const dome = el.querySelector('.jelly-dome');
-      const domeW = dome ? dome.offsetWidth : getJellyDomeWidth(item.legs.length);
-      const domeH = dome ? dome.offsetHeight : 76;
+      const domeW = dome ? dome.offsetWidth : (item.domeCustomW || getJellyDomeWidth(item.legs.length));
+      const domeH = dome ? dome.offsetHeight : (item.domeCustomH || 76);
       let minX = 0, minY = 0, maxX = domeW, maxY = domeH;
       for (const leg of item.legs) {
         const card = el.querySelector(`.jelly-leg-card[data-leg-id="${leg.id}"]`);
-        const cw = card ? card.offsetWidth : 160;
-        const ch = card ? card.offsetHeight : 120;
+        const cw = card ? card.offsetWidth : (leg.customW || 160);
+        const ch = card ? card.offsetHeight : (leg.customH || 120);
         minX = Math.min(minX, leg.ox);
         minY = Math.min(minY, leg.oy);
         maxX = Math.max(maxX, leg.ox + cw);
@@ -734,13 +768,24 @@
 
     const badge = document.createElement('div');
     badge.className = 'resize-badge';
-    badge.textContent = `${Math.round((item.scale || 1) * 100)}%`;
+    badge.textContent = '';
     overlay.appendChild(badge);
 
-    ['nw', 'ne', 'sw', 'se'].forEach(corner => {
+    const handleDefs = [
+      { dir: 'nw', cls: 'corner', title: '角をドラッグして形と大きさをかえる' },
+      { dir: 'ne', cls: 'corner', title: '角をドラッグして形と大きさをかえる' },
+      { dir: 'sw', cls: 'corner', title: '角をドラッグして形と大きさをかえる' },
+      { dir: 'se', cls: 'corner', title: '角をドラッグして形と大きさをかえる' },
+      { dir: 'n',  cls: 'edge-h', title: '上にドラッグして高さをかえる' },
+      { dir: 's',  cls: 'edge-h', title: '下にドラッグして高さをかえる' },
+      { dir: 'w',  cls: 'edge-v', title: '左にドラッグして幅をかえる' },
+      { dir: 'e',  cls: 'edge-v', title: '右にドラッグして幅をかえる' },
+    ];
+
+    handleDefs.forEach(({ dir, cls, title }) => {
       const handle = document.createElement('div');
-      handle.className = `resize-handle ${corner}`;
-      handle.title = '角をドラッグして大きさをかえる';
+      handle.className = `resize-handle ${cls} ${dir}`;
+      handle.title = title;
 
       handle.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
@@ -757,58 +802,144 @@
         const origScale = item.scale || 1;
         const origX = item.x;
         const origY = item.y;
+        const origW = Math.round(box.w * origScale);
+        const origH = Math.round(box.h * origScale);
+        const limits = getItemMinSize(item);
 
-        // World coordinates of the unscaled box corners
-        const leftW = origX + box.ox * origScale;
-        const topW = origY + box.oy * origScale;
-        const rightW = origX + (box.ox + box.w) * origScale;
-        const bottomW = origY + (box.oy + box.h) * origScale;
+        // Snapshot Jellyfish internal geometry for proportional non-distorting deformation
+        let jellySnap = null;
+        if (item.type === 'jellyfish') {
+          const dome = el.querySelector('.jelly-dome');
+          jellySnap = {
+            boxOx: box.ox,
+            boxOy: box.oy,
+            boxW: Math.max(100, box.w),
+            boxH: Math.max(100, box.h),
+            domeW: dome ? dome.offsetWidth : (item.domeCustomW || getJellyDomeWidth(item.legs.length)),
+            domeH: dome ? dome.offsetHeight : (item.domeCustomH || 76),
+            legs: item.legs.map(leg => {
+              const card = el.querySelector(`.jelly-leg-card[data-leg-id="${leg.id}"]`);
+              return {
+                leg,
+                ox: leg.ox,
+                oy: leg.oy,
+                w: card ? card.offsetWidth : (leg.customW || 160),
+                h: card ? card.offsetHeight : (leg.customH || 112),
+              };
+            }),
+          };
+        }
 
-        // Fixed opposite anchor corner in world coordinates
-        const anchorX = (corner === 'se' || corner === 'ne') ? leftW : rightW;
-        const anchorY = (corner === 'se' || corner === 'sw') ? topW : bottomW;
-
-        const rect = viewport.getBoundingClientRect();
-        const startWorldX = (e.clientX - rect.left - state.panX) / state.zoom;
-        const startWorldY = (e.clientY - rect.top - state.panY) / state.zoom;
-        const startDist = Math.max(20, Math.hypot(startWorldX - anchorX, startWorldY - anchorY));
+        const startClientX = e.clientX;
+        const startClientY = e.clientY;
+        const hasE = dir.includes('e');
+        const hasW = dir.includes('w');
+        const hasS = dir.includes('s');
+        const hasN = dir.includes('n');
+        const isCorner = (hasE || hasW) && (hasN || hasS);
         let changed = false;
 
         const onMove = (ev) => {
-          const curWorldX = (ev.clientX - rect.left - state.panX) / state.zoom;
-          const curWorldY = (ev.clientY - rect.top - state.panY) / state.zoom;
-          const curDist = Math.hypot(curWorldX - anchorX, curWorldY - anchorY);
+          const dx = (ev.clientX - startClientX) / state.zoom;
+          const dy = (ev.clientY - startClientY) / state.zoom;
 
-          if (!changed && Math.abs(curDist - startDist) > 3) {
+          if (!changed && Math.hypot(dx, dy) > 3) {
             changed = true;
             pushUndo();
             el.classList.add('resizing');
+            // Normalize any legacy scale into real dimensions so text stays razor-sharp
+            if (item.scale && item.scale !== 1) {
+              item.scale = 1;
+              el.style.transform = '';
+            }
           }
           if (!changed) return;
 
-          const nextScale = Math.round(Math.min(2.0, Math.max(0.55, origScale * (curDist / startDist))) * 100) / 100;
-          item.scale = nextScale;
+          let nextW = origW;
+          let nextH = origH;
+          if (hasE) nextW = origW + dx;
+          if (hasW) nextW = origW - dx;
+          if (hasS) nextH = origH + dy;
+          if (hasN) nextH = origH - dy;
 
-          // Keep opposite corner fixed in world space
-          if (corner === 'se' || corner === 'ne') {
-            item.x = Math.round(anchorX - box.ox * nextScale);
-          } else {
-            item.x = Math.round(anchorX - (box.ox + box.w) * nextScale);
+          // Hold Shift on corner to lock aspect ratio; otherwise deform freely!
+          if (isCorner && ev.shiftKey && origW > 0 && origH > 0) {
+            const ratio = origH / origW;
+            if (Math.abs(dx) >= Math.abs(dy)) nextH = nextW * ratio;
+            else nextW = nextH / ratio;
           }
-          if (corner === 'se' || corner === 'sw') {
-            item.y = Math.round(anchorY - box.oy * nextScale);
-          } else {
-            item.y = Math.round(anchorY - (box.oy + box.h) * nextScale);
+
+          nextW = Math.round(Math.min(limits.maxW, Math.max(limits.minW, nextW)));
+          nextH = Math.round(Math.min(limits.maxH, Math.max(limits.minH, nextH)));
+
+          if (item.type === 'jellyfish' && jellySnap) {
+            const sx = (hasE || hasW) ? (nextW / jellySnap.boxW) : 1;
+            const sy = (hasN || hasS) ? (nextH / jellySnap.boxH) : 1;
+
+            const newDomeW = Math.round(Math.min(980, Math.max(220, jellySnap.domeW * sx)));
+            const newDomeH = Math.round(Math.min(260, Math.max(68, jellySnap.domeH * sy)));
+            item.domeCustomW = newDomeW;
+            item.domeCustomH = newDomeH;
+
+            const domeEl = el.querySelector('.jelly-dome');
+            const stageEl = el.querySelector('.jelly-stage');
+            if (domeEl) {
+              domeEl.style.width = `${newDomeW}px`;
+              domeEl.style.minHeight = `${newDomeH}px`;
+            }
+            if (stageEl) stageEl.style.width = `${newDomeW}px`;
+
+            jellySnap.legs.forEach(s => {
+              s.leg.ox = Math.round(s.ox * sx);
+              s.leg.oy = Math.round(Math.max(newDomeH + 22, s.oy * sy));
+              s.leg.customW = Math.round(Math.min(340, Math.max(115, s.w * sx)));
+              s.leg.customH = Math.round(Math.min(420, Math.max(82, s.h * sy)));
+              const cardEl = el.querySelector(`.jelly-leg-card[data-leg-id="${s.leg.id}"]`);
+              if (cardEl) {
+                cardEl.style.left = `${s.leg.ox}px`;
+                cardEl.style.top = `${s.leg.oy}px`;
+                cardEl.style.width = `${s.leg.customW}px`;
+                cardEl.style.minHeight = `${s.leg.customH}px`;
+              }
+            });
+
+            if (hasW) item.x = Math.round(origX + (origW - nextW));
+            if (hasN) item.y = Math.round(origY + (origH - nextH));
+            el.style.left = `${item.x}px`;
+            el.style.top = `${item.y}px`;
+            updateJellyTentacles(el, item);
+            badge.textContent = `${nextW} × ${nextH}`;
+            return;
           }
+
+          if (item.type === 'venn') {
+            if (hasE || hasW) item.customW = Math.max(320, nextW - 28);
+            if (hasN || hasS) item.customH = Math.max(210, nextH - 48);
+            if (hasW) item.x = Math.round(origX + (origW - nextW));
+            if (hasN) item.y = Math.round(origY + (origH - nextH));
+            el.style.left = `${item.x}px`;
+            el.style.top = `${item.y}px`;
+            layoutVennElement(el, item, false);
+            badge.textContent = `${Math.round(el.offsetWidth)} × ${Math.round(el.offsetHeight)}`;
+            return;
+          }
+
+          // Standard shape-deformable tools & cards (Sticky, Bubble, Pyramid, Split, Image, Video)
+          if (hasE || hasW) item.customW = nextW;
+          if (hasN || hasS) item.customH = nextH;
+          if (hasW) item.x = Math.round(origX + (origW - nextW));
+          if (hasN) item.y = Math.round(origY + (origH - nextH));
 
           el.style.left = `${item.x}px`;
           el.style.top = `${item.y}px`;
-          el.style.transform = nextScale === 1 ? '' : `scale(${nextScale})`;
-          badge.textContent = `${Math.round(nextScale * 100)}%`;
+          applyItemCustomDimensions(el, item);
+
+          badge.textContent = `${Math.round(el.offsetWidth)} × ${Math.round(el.offsetHeight)}`;
 
           if (item.type === 'bubble') {
             renderWebbingConnections();
           }
+          renderMinimap();
         };
 
         const onUp = () => {
@@ -817,6 +948,7 @@
           el.classList.remove('resizing');
           if (changed) {
             renderContextBar();
+            renderMinimap();
             scheduleSave();
           }
         };
@@ -1486,7 +1618,7 @@
 
     const legCount = item.legs.length;
     const canAdd = legCount < 8;
-    const domeW = getJellyDomeWidth(legCount);
+    const domeW = item.domeCustomW || getJellyDomeWidth(legCount);
 
     const stage = document.createElement('div');
     stage.className = 'jelly-stage';
@@ -1502,6 +1634,7 @@
     const dome = document.createElement('div');
     dome.className = 'jelly-dome';
     dome.style.width = `${domeW}px`;
+    if (item.domeCustomH) dome.style.minHeight = `${item.domeCustomH}px`;
 
     const hint = document.createElement('div');
     hint.className = 'jelly-dome-hint';
@@ -1532,6 +1665,8 @@
       card.dataset.legId = leg.id;
       card.style.left = `${leg.ox}px`;
       card.style.top = `${leg.oy}px`;
+      if (leg.customW) card.style.width = `${leg.customW}px`;
+      if (leg.customH) card.style.minHeight = `${leg.customH}px`;
       if (legPal) {
         card.style.background = legPal.bg;
         card.style.borderColor = legPal.accent;
@@ -2049,7 +2184,17 @@
   function interpolateVennLayout(from, to, t) {
     const circles = to.circles.map((c, i) => {
       const f = from.circles[i] || c;
-      return { cx: lerp(f.cx, c.cx, t), cy: lerp(f.cy, c.cy, t), r: lerp(f.r, c.r, t), fill: c.fill };
+      const fRx = f.rx != null ? f.rx : f.r;
+      const fRy = f.ry != null ? f.ry : f.r;
+      const cRx = c.rx != null ? c.rx : c.r;
+      const cRy = c.ry != null ? c.ry : c.r;
+      return {
+        cx: lerp(f.cx, c.cx, t),
+        cy: lerp(f.cy, c.cy, t),
+        rx: lerp(fRx, cRx, t),
+        ry: lerp(fRy, cRy, t),
+        fill: c.fill,
+      };
     });
     const titles = {};
     for (const [k, tp] of Object.entries(to.titles)) {
@@ -2102,50 +2247,65 @@
       const hB = regionMap.b ? regionMap.b.offsetHeight : 90;
       const hAB = regionMap.ab ? regionMap.ab.offsetHeight : 90;
 
-      let R = 172;
-      while (R < 640) {
-        const sep = 1.12 * R;
+      // Minimum radius needed to hold all cards cleanly without clipping
+      let minR = 172;
+      while (minR < 640) {
+        const sep = 1.12 * minR;
         const halfSep = sep / 2;
         const dxAB = halfSep + wMid * 0.44;
-        const chordAB = dxAB < R ? 2 * Math.sqrt(R * R - dxAB * dxAB) : 0;
-        const sideUsableH = 1.56 * R - 62;
+        const chordAB = dxAB < minR ? 2 * Math.sqrt(minR * minR - dxAB * dxAB) : 0;
+        const sideUsableH = 1.56 * minR - 62;
         const sideUsableW = sep - wMid / 2 - 14;
         if (chordAB >= hAB + 30 && sideUsableH >= Math.max(hA, hB) + 22 && sideUsableW >= wSide - 8) {
           break;
         }
-        R += 6;
+        minR += 6;
       }
 
       const pad = 16;
-      const sep = 1.12 * R;
-      const cxA = pad + R;
-      const cxB = cxA + sep;
-      const cy = pad + R;
-      const midX = (cxA + cxB) / 2;
-      const stageW = Math.round(cxB + R + pad);
-      const stageH = Math.round(2 * R + pad * 2);
+      // Independent horizontal (rx) and vertical (ry) radii for true freeform oval/circle deformation!
+      const rx = item.customW
+        ? Math.max(120, Math.min(440, (item.customW - pad * 2) / 3.12))
+        : minR;
+      const ry = item.customH
+        ? Math.max(Math.max(115, (Math.max(hA, hB, hAB) + 74) / 1.8), Math.min(540, (item.customH - pad * 2) / 2))
+        : minR;
 
-      const aCenterX = cxA - R * 0.30;
-      const bCenterX = cxB + R * 0.30;
-      const aTop = Math.round(Math.max(cy - R + 54, cy - hA / 2 + 12));
-      const bTop = Math.round(Math.max(cy - R + 54, cy - hB / 2 + 12));
+      const sep = 1.12 * rx;
+      const cxA = pad + rx;
+      const cxB = cxA + sep;
+      const cy = pad + ry;
+      const midX = (cxA + cxB) / 2;
+      const stageW = Math.round(cxB + rx + pad);
+      const stageH = Math.round(2 * ry + pad * 2);
+
+      const dynSideW = Math.max(115, Math.min(240, Math.round(rx * 0.92)));
+      const dynMidW = Math.max(105, Math.min(210, Math.round(rx * 0.80)));
+      if (regionMap.a) regionMap.a.style.width = `${dynSideW}px`;
+      if (regionMap.b) regionMap.b.style.width = `${dynSideW}px`;
+      if (regionMap.ab) regionMap.ab.style.width = `${dynMidW}px`;
+
+      const aCenterX = cxA - rx * 0.30;
+      const bCenterX = cxB + rx * 0.30;
+      const aTop = Math.round(Math.max(cy - ry + 54, cy - hA / 2 + 12));
+      const bTop = Math.round(Math.max(cy - ry + 54, cy - hB / 2 + 12));
       const abTop = Math.round(cy - hAB / 2);
 
       const vTheme = getVennTheme(item);
       targetLayout = {
         is3: false, stageW, stageH,
         circles: [
-          { cx: cxA, cy, r: R, fill: vTheme.a },
-          { cx: cxB, cy, r: R, fill: vTheme.b },
+          { cx: cxA, cy, rx, ry, fill: vTheme.a },
+          { cx: cxB, cy, rx, ry, fill: vTheme.b },
         ],
         titles: {
-          a: { x: aCenterX, y: cy - R + 22 },
-          b: { x: bCenterX, y: cy - R + 22 },
+          a: { x: aCenterX, y: cy - ry + 22 },
+          b: { x: bCenterX, y: cy - ry + 22 },
         },
         regions: {
-          a:  { left: Math.round(aCenterX - wSide / 2), top: aTop,  x: aCenterX, y: aTop + 18,  w: wSide },
-          ab: { left: Math.round(midX - wMid / 2),      top: abTop, x: midX,     y: abTop + 18, w: wMid },
-          b:  { left: Math.round(bCenterX - wSide / 2), top: bTop,  x: bCenterX, y: bTop + 18,  w: wSide },
+          a:  { left: Math.round(aCenterX - dynSideW / 2), top: aTop,  x: aCenterX, y: aTop + 18,  w: dynSideW },
+          ab: { left: Math.round(midX - dynMidW / 2),      top: abTop, x: midX,     y: abTop + 18, w: dynMidW },
+          b:  { left: Math.round(bCenterX - dynSideW / 2), top: bTop,  x: bCenterX, y: bTop + 18,  w: dynSideW },
         },
       };
     } else {
@@ -2161,7 +2321,7 @@
       const gapY = 12;
       const centerNeeded = h.ab + h.abc + h.c + gapY * 2 + 86;
       const sideNeeded = Math.max(h.a + h.ac, h.b + h.bc) + gapY + 104;
-      const R = Math.min(
+      const minR = Math.min(
         680,
         Math.max(
           184,
@@ -2172,39 +2332,46 @@
       );
 
       const pad = 18;
-      const dx = 0.56 * R;
-      const centerX = pad + R + dx;
-      const cyTop = pad + R;
-      const cyBot = cyTop + 0.94 * R;
-      const stageW = Math.round(centerX + dx + R + pad);
-      const stageH = Math.round(cyBot + R + pad);
+      const rx = item.customW
+        ? Math.max(140, Math.min(430, (item.customW - pad * 2) / 3.12))
+        : minR;
+      const ry = item.customH
+        ? Math.max(Math.max(150, centerNeeded / 2.7), Math.min(420, (item.customH - pad * 2) / 2.94))
+        : minR;
 
-      const aCenterX = centerX - dx - R * 0.28;
-      const bCenterX = centerX + dx + R * 0.28;
+      const dx = 0.56 * rx;
+      const centerX = pad + rx + dx;
+      const cyTop = pad + ry;
+      const cyBot = cyTop + 0.94 * ry;
+      const stageW = Math.round(centerX + dx + rx + pad);
+      const stageH = Math.round(cyBot + ry + pad);
+
+      const aCenterX = centerX - dx - rx * 0.28;
+      const bCenterX = centerX + dx + rx * 0.28;
       const acCenterX = centerX - dx * 0.96;
       const bcCenterX = centerX + dx * 0.96;
 
-      const abTop = Math.round(cyTop - R * 0.62);
-      const abcTop = Math.round(Math.max(abTop + h.ab + gapY, cyTop + R * 0.14));
-      const cTop = Math.round(Math.max(abcTop + h.abc + gapY, cyBot + R * 0.10));
+      const abTop = Math.round(cyTop - ry * 0.62);
+      const abcTop = Math.round(Math.max(abTop + h.ab + gapY, cyTop + ry * 0.14));
+      const cTop = Math.round(Math.max(abcTop + h.abc + gapY, cyBot + ry * 0.10));
 
-      const aTop = Math.round(cyTop - R + 54);
-      const bTop = Math.round(cyTop - R + 54);
-      const acTop = Math.round(Math.max(aTop + h.a + gapY, cyTop + R * 0.36));
-      const bcTop = Math.round(Math.max(bTop + h.b + gapY, cyTop + R * 0.36));
+      const aTop = Math.round(cyTop - ry + 54);
+      const bTop = Math.round(cyTop - ry + 54);
+      const acTop = Math.round(Math.max(aTop + h.a + gapY, cyTop + ry * 0.36));
+      const bcTop = Math.round(Math.max(bTop + h.b + gapY, cyTop + ry * 0.36));
 
       const vTheme = getVennTheme(item);
       targetLayout = {
         is3: true, stageW, stageH,
         circles: [
-          { cx: centerX - dx, cy: cyTop, r: R, fill: vTheme.a },
-          { cx: centerX + dx, cy: cyTop, r: R, fill: vTheme.b },
-          { cx: centerX,      cy: cyBot, r: R, fill: vTheme.c },
+          { cx: centerX - dx, cy: cyTop, rx, ry, fill: vTheme.a },
+          { cx: centerX + dx, cy: cyTop, rx, ry, fill: vTheme.b },
+          { cx: centerX,      cy: cyBot, rx, ry, fill: vTheme.c },
         ],
         titles: {
-          a: { x: aCenterX, y: cyTop - R + 22 },
-          b: { x: bCenterX, y: cyTop - R + 22 },
-          c: { x: centerX,  y: cyBot + R - 38 },
+          a: { x: aCenterX, y: cyTop - ry + 22 },
+          b: { x: bCenterX, y: cyTop - ry + 22 },
+          c: { x: centerX,  y: cyBot + ry - 38 },
         },
         regions: {
           a:   { left: Math.round(aCenterX - wSide / 2),  top: aTop,   x: aCenterX,  y: aTop + 18,   w: wSide },
@@ -2258,27 +2425,30 @@
   function drawVennSvgCircles(svg, stageW, stageH, circles) {
     const svgNS = 'http://www.w3.org/2000/svg';
     svg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
-    // Reuse existing <circle> nodes to avoid DOM destroy/recreate flicker!
-    let existing = svg.querySelectorAll('circle');
+    // Reuse existing <ellipse> nodes for smooth zero-flicker horizontal/vertical deformation!
+    let existing = svg.querySelectorAll('ellipse');
     if (existing.length !== circles.length) {
       svg.innerHTML = '';
       for (const c of circles) {
-        const circle = document.createElementNS(svgNS, 'circle');
-        circle.setAttribute('fill', c.fill);
-        circle.setAttribute('fill-opacity', '0.16');
-        circle.setAttribute('stroke', c.fill);
-        circle.setAttribute('stroke-width', '2.4');
-        svg.appendChild(circle);
+        const ell = document.createElementNS(svgNS, 'ellipse');
+        ell.setAttribute('fill', c.fill);
+        ell.setAttribute('fill-opacity', '0.16');
+        ell.setAttribute('stroke', c.fill);
+        ell.setAttribute('stroke-width', '2.4');
+        svg.appendChild(ell);
       }
-      existing = svg.querySelectorAll('circle');
+      existing = svg.querySelectorAll('ellipse');
     }
     circles.forEach((c, i) => {
       const el = existing[i];
+      const rx = c.rx != null ? c.rx : c.r;
+      const ry = c.ry != null ? c.ry : c.r;
       el.setAttribute('fill', c.fill);
       el.setAttribute('stroke', c.fill);
       el.setAttribute('cx', c.cx.toFixed(1));
       el.setAttribute('cy', c.cy.toFixed(1));
-      el.setAttribute('r', c.r.toFixed(1));
+      el.setAttribute('rx', rx.toFixed(1));
+      el.setAttribute('ry', ry.toFixed(1));
     });
   }
 
@@ -2699,10 +2869,22 @@
       }
     }
 
-    if (Math.abs((item.scale || 1) - 1) > 0.03) {
-      const resetSizeBtn = makeCtxBtn(`${Math.round((item.scale || 1) * 100)}%戻す`, () => {
+    const isDeformed = Boolean(
+      item.customW || item.customH || item.domeCustomW || item.domeCustomH ||
+      (item.scale && Math.abs(item.scale - 1) > 0.03)
+    );
+    if (isDeformed) {
+      const resetSizeBtn = makeCtxBtn('形を戻す', () => {
         pushUndo();
+        delete item.customW;
+        delete item.customH;
+        delete item.domeCustomW;
+        delete item.domeCustomH;
         item.scale = 1;
+        if (item.type === 'jellyfish') {
+          item.legs.forEach(l => { delete l.customW; delete l.customH; });
+          alignJellyLegs(item);
+        }
         renderAll();
         scheduleSave();
       });
@@ -3758,8 +3940,10 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
 
         if (vl) {
           for (const c of vl.circles) {
+            const rx = c.rx != null ? c.rx : c.r;
+            const ry = c.ry != null ? c.ry : c.r;
             ctx.beginPath();
-            ctx.arc(sx + c.cx, sy + c.cy, c.r, 0, Math.PI * 2);
+            ctx.ellipse(sx + c.cx, sy + c.cy, rx, ry, 0, 0, Math.PI * 2);
             ctx.fillStyle = c.fill + '28';
             ctx.fill();
             ctx.strokeStyle = c.fill;

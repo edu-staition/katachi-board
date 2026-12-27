@@ -844,7 +844,7 @@ button, input, textarea {
   opacity: 0.96;
 }
 
-/* Corner Resize Handles (all 4 corners) */
+/* 8-Point Freeform Resize Handles (4 corners + top/bottom/left/right edges) */
 .resize-overlay {
   position: absolute;
   inset: -4px;
@@ -866,34 +866,86 @@ button, input, textarea {
 
 .resize-handle {
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
   background: #ffffff;
   border: 2.2px solid var(--c-blue-accent);
   box-shadow: 0 2px 6px rgba(47, 44, 39, 0.18);
   pointer-events: auto;
   opacity: 0;
-  transform: scale(0.75);
   transition: opacity 0.16s, transform 0.16s, background 0.14s;
+  touch-action: none;
+}
+
+.resize-handle.corner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: scale(0.75);
+}
+
+.resize-handle.edge-h {
+  width: 28px;
+  height: 8px;
+  border-radius: 999px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.8);
+}
+
+.resize-handle.edge-v {
+  width: 8px;
+  height: 28px;
+  border-radius: 999px;
+  top: 50%;
+  transform: translateY(-50%) scale(0.8);
 }
 
 .board-item:hover > .resize-overlay .resize-handle,
 .board-item.selected > .resize-overlay .resize-handle,
 .board-item.resizing > .resize-overlay .resize-handle {
   opacity: 1;
+}
+
+.board-item:hover > .resize-overlay .resize-handle.corner,
+.board-item.selected > .resize-overlay .resize-handle.corner,
+.board-item.resizing > .resize-overlay .resize-handle.corner {
   transform: scale(1);
+}
+
+.board-item:hover > .resize-overlay .resize-handle.edge-h,
+.board-item.selected > .resize-overlay .resize-handle.edge-h,
+.board-item.resizing > .resize-overlay .resize-handle.edge-h {
+  transform: translateX(-50%) scale(1);
+}
+
+.board-item:hover > .resize-overlay .resize-handle.edge-v,
+.board-item.selected > .resize-overlay .resize-handle.edge-v,
+.board-item.resizing > .resize-overlay .resize-handle.edge-v {
+  transform: translateY(-50%) scale(1);
 }
 
 .resize-handle:hover {
   background: var(--c-blue-accent);
+}
+
+.resize-handle.corner:hover {
   transform: scale(1.22) !important;
+}
+
+.resize-handle.edge-h:hover {
+  transform: translateX(-50%) scale(1.18) !important;
+}
+
+.resize-handle.edge-v:hover {
+  transform: translateY(-50%) scale(1.18) !important;
 }
 
 .resize-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
 .resize-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
 .resize-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
 .resize-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+.resize-handle.n  { top: -5px; cursor: ns-resize; }
+.resize-handle.s  { bottom: -5px; cursor: ns-resize; }
+.resize-handle.w  { left: -5px; cursor: ew-resize; }
+.resize-handle.e  { right: -5px; cursor: ew-resize; }
 
 .resize-badge {
   position: absolute;
@@ -1202,12 +1254,14 @@ button, input, textarea {
 
 /* ================= 2. PYRAMID CHART ================= */
 .pyramid-tool {
+  display: flex;
+  flex-direction: column;
   padding: 6px 14px 16px;
   background: rgba(255, 255, 255, 0.72);
   border: 1.5px solid var(--border);
   border-radius: 22px;
   box-shadow: var(--shadow-sm);
-  min-width: 500px;
+  min-width: 300px;
 }
 
 .pyramid-tool.selected {
@@ -1216,6 +1270,7 @@ button, input, textarea {
 }
 
 .pyramid-stack {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1224,10 +1279,12 @@ button, input, textarea {
 }
 
 .pyramid-tier {
+  flex: 1 0 auto;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   padding: 10px 26px 12px;
   border-radius: 16px;
   border: 2px solid var(--tier-accent);
@@ -1426,6 +1483,8 @@ button, input, textarea {
 
 /* ================= 4. SPLIT CHART (T / Y / X / 5-WAY) ================= */
 .split-tool {
+  display: flex;
+  flex-direction: column;
   width: 560px;
   padding: 6px 14px 16px;
   background: #fff;
@@ -1439,7 +1498,9 @@ button, input, textarea {
 }
 
 .split-grid {
+  flex: 1;
   display: grid;
+  grid-auto-rows: 1fr;
   gap: 10px;
   margin-top: 6px;
 }
@@ -1493,9 +1554,11 @@ button, input, textarea {
 
 /* ================= 5. WEBBING / BUBBLE NODE ================= */
 .bubble-node {
-  min-width: 140px;
-  max-width: 240px;
-  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 110px;
+  padding: 14px 20px;
   border-radius: 999px;
   background: var(--theme-bg);
   border: 2.2px solid var(--accent-color);
@@ -1505,7 +1568,7 @@ button, input, textarea {
 }
 
 .bubble-node.is-root {
-  min-width: 170px;
+  min-width: 140px;
   padding: 18px 24px;
   border-width: 2.8px;
 }
@@ -1555,6 +1618,8 @@ button, input, textarea {
 
 /* ================= 6. STICKY NOTE / IMAGE / VIDEO CARDS ================= */
 .sticky-card {
+  display: flex;
+  flex-direction: column;
   width: 210px;
   min-height: 112px;
   padding: 4px 12px 12px;
@@ -1562,6 +1627,10 @@ button, input, textarea {
   border: 1.8px solid var(--accent-color);
   border-radius: 14px;
   box-shadow: var(--shadow-sm);
+}
+
+.sticky-card .editable-box {
+  flex: 1;
 }
 
 .sticky-card.selected {
@@ -1582,6 +1651,8 @@ button, input, textarea {
 }
 
 .media-card {
+  display: flex;
+  flex-direction: column;
   width: 280px;
   padding: 6px 10px 10px;
   background: var(--theme-bg, #fff);
@@ -1596,18 +1667,26 @@ button, input, textarea {
 }
 
 .media-img-wrap {
+  flex: 1;
   border-radius: 10px;
   overflow: hidden;
   background: var(--c-paper-soft);
   margin-bottom: 6px;
+  display: flex;
 }
 
 .media-img-wrap img {
   display: block;
   width: 100%;
-  max-height: 240px;
+  height: 100%;
+  min-height: 80px;
   object-fit: cover;
   pointer-events: none;
+}
+
+.media-card:not(.has-custom-h) .media-img-wrap img {
+  max-height: 240px;
+  height: auto;
 }
 
 .video-frame-wrap {
