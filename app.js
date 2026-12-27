@@ -151,6 +151,8 @@
   const btnGuidePrev = document.getElementById('btnGuidePrev');
   const btnGuideNext = document.getElementById('btnGuideNext');
   const btnGuideSkip = document.getElementById('btnGuideSkip');
+  const chkGuideAutoShow = document.getElementById('chkGuideAutoShow');
+  const menuGuideAutoCheck = document.getElementById('menuGuideAutoCheck');
   let guideStepIdx = 0;
   const btnToggleSupporter = document.getElementById('btnToggleSupporter');
   const supporterWidget = document.getElementById('supporterWidget');
@@ -4367,7 +4369,38 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
   }
 
   // ==================== ANIMAL INTERACTIVE USAGE GUIDE ====================
-  const GUIDE_SEEN_KEY = 'katachi_guide_seen_v1';
+  const GUIDE_AUTO_KEY = 'katachi_guide_auto_show';
+
+  function getGuideAutoShow() {
+    try {
+      const v = localStorage.getItem(GUIDE_AUTO_KEY);
+      if (v === '1') return true;
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
+  function isFirstVisitForGuide() {
+    try {
+      return localStorage.getItem(GUIDE_AUTO_KEY) === null;
+    } catch {
+      return false;
+    }
+  }
+
+  function setGuideAutoShow(flag) {
+    try {
+      localStorage.setItem(GUIDE_AUTO_KEY, flag ? '1' : '0');
+    } catch {}
+    syncGuideAutoUI();
+  }
+
+  function syncGuideAutoUI() {
+    const on = getGuideAutoShow();
+    if (chkGuideAutoShow) chkGuideAutoShow.checked = on;
+    if (menuGuideAutoCheck) menuGuideAutoCheck.textContent = on ? '✓' : '';
+  }
 
   const GUIDE_STEPS = [
     {
@@ -4471,15 +4504,16 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     closePopovers();
     moreMenu.classList.add('hidden');
     supporterPicker.classList.add('hidden');
+    syncGuideAutoUI();
     renderGuideStep();
     guideModal.classList.remove('hidden');
   }
 
   function closeUsageGuide() {
     guideModal.classList.add('hidden');
-    try {
-      localStorage.setItem(GUIDE_SEEN_KEY, '1');
-    } catch {}
+    // Save user's chosen preference for next visit (defaults to false if unchecked)
+    const keepShowing = chkGuideAutoShow ? chkGuideAutoShow.checked : false;
+    setGuideAutoShow(keepShowing);
   }
 
   // ==================== EVENT BINDINGS ====================
@@ -4580,9 +4614,35 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     document.getElementById('btnFitAll').addEventListener('click', () => fitViewToItems(true));
     lostReturnPill.addEventListener('click', () => fitViewToItems(true));
 
-    // Usage Guide open / skip / navigation
-    document.getElementById('btnOpenGuide').addEventListener('click', () => openUsageGuide(0));
-    document.getElementById('btnMenuOpenGuide').addEventListener('click', () => openUsageGuide(0));
+    // Usage Guide open / skip / navigation / 2nd-visit auto-show setting
+    const btnOpenGuideEl = document.getElementById('btnOpenGuide');
+    if (btnOpenGuideEl) {
+      btnOpenGuideEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openUsageGuide(0);
+      });
+    }
+    const btnMenuOpenGuideEl = document.getElementById('btnMenuOpenGuide');
+    if (btnMenuOpenGuideEl) {
+      btnMenuOpenGuideEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openUsageGuide(0);
+      });
+    }
+    const btnToggleGuideAutoEl = document.getElementById('btnToggleGuideAuto');
+    if (btnToggleGuideAutoEl) {
+      btnToggleGuideAutoEl.addEventListener('click', () => {
+        moreMenu.classList.add('hidden');
+        const next = !getGuideAutoShow();
+        setGuideAutoShow(next);
+        showToast(next ? 'つぎ開いたときもガイドを表示します' : 'つぎからはガイドを自動で表示しません');
+      });
+    }
+    if (chkGuideAutoShow) {
+      chkGuideAutoShow.addEventListener('change', () => {
+        setGuideAutoShow(chkGuideAutoShow.checked);
+      });
+    }
     btnGuideSkip.addEventListener('click', closeUsageGuide);
     btnGuidePrev.addEventListener('click', () => {
       if (guideStepIdx > 0) {
@@ -4941,13 +5001,12 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     applyWorldTransform();
     renderAll();
     updateHistoryButtons();
+    syncGuideAutoUI();
 
-    // Auto-show animal usage guide on first visit (skippable & always reopenable!)
-    try {
-      if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
-        openUsageGuide(0);
-      }
-    } catch {}
+    // Auto-show animal usage guide on first visit OR when user enabled auto-show!
+    if (isFirstVisitForGuide() || getGuideAutoShow()) {
+      openUsageGuide(0);
+    }
   }
 
   init();

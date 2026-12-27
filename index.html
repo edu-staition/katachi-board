@@ -58,7 +58,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261227g">
 </head>
 <body>
   <!-- Top Bar (Ultra-Clean & Portrait-Friendly) -->
@@ -123,6 +123,10 @@
       <div class="dropdown-divider"></div>
       <button class="dropdown-item" id="btnGlobalFontAlign">🔤 ボード全体の文字サイズをそろえる</button>
       <button class="dropdown-item" id="btnMenuOpenGuide">🐾 使い方ガイドを見る</button>
+      <button class="dropdown-item" id="btnToggleGuideAuto">
+        <span class="menu-check" id="menuGuideAutoCheck"></span>
+        <span>🔔 開いたときにガイドを自動表示</span>
+      </button>
       <button class="dropdown-item" id="btnLoadSample">✨ サンプルを見る</button>
       <a class="dropdown-item" href="./about.html" style="text-decoration:none;">📖 使い方・このアプリについて</a>
       <div class="dropdown-divider"></div>
@@ -435,6 +439,11 @@
 
       <div class="guide-dots" id="guideDots"></div>
 
+      <label class="guide-auto-opt">
+        <input type="checkbox" id="chkGuideAutoShow">
+        <span>つぎ開いたときも このガイドをだす</span>
+      </label>
+
       <div class="guide-footer">
         <button type="button" class="action-btn" id="btnGuidePrev">もどる</button>
         <button type="button" class="action-btn primary-soft" id="btnGuideNext">つぎへ →</button>
@@ -445,6 +454,6 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261227g"></script>
 </body>
 </html>

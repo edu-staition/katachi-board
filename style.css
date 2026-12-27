@@ -2187,7 +2187,28 @@ button, input, textarea {
   align-items: center;
   justify-content: center;
   gap: 7px;
+  margin-bottom: 12px;
+}
+
+.guide-auto-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
   margin-bottom: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.guide-auto-opt input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--c-blue-accent);
+  cursor: pointer;
 }
 
 .guide-dot {
