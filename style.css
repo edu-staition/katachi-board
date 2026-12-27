@@ -1992,6 +1992,233 @@ button, input, textarea {
   gap: 8px;
 }
 
+/* ================= ANIMAL USAGE GUIDE MODAL ================= */
+.guide-card {
+  width: 400px;
+  max-width: calc(100vw - 28px);
+  background: #fff;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 24px;
+  padding: 18px 20px 20px;
+  box-shadow: var(--shadow-lg);
+  animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guide-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.guide-step-badge {
+  font-family: var(--font-main);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c-blue-accent);
+  background: var(--c-blue-bg);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.guide-skip-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-main);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+
+.guide-skip-btn:hover {
+  background: var(--c-paper-soft);
+  color: var(--ink);
+}
+
+.guide-animal-stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.guide-animal-avatar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: var(--c-paper-soft);
+  border: 1.6px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: charFloat 3.4s ease-in-out infinite;
+}
+
+.guide-animal-avatar svg {
+  width: 54px;
+  height: 54px;
+}
+
+.guide-animal-avatar .char-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: charBlink 4.6s ease-in-out infinite;
+}
+
+.guide-speech-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-animal-name {
+  font-family: var(--font-main);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.guide-title {
+  font-family: var(--font-main);
+  font-size: 17.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.guide-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 12px;
+  border-radius: 16px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  min-height: 76px;
+}
+
+.guide-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid var(--border-strong);
+  font-family: var(--font-main);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(47, 44, 39, 0.05);
+}
+
+.guide-chip.blue { background: var(--c-blue-bg); border-color: var(--c-blue-accent); color: #366da1; }
+.guide-chip.yellow { background: var(--c-yellow-bg); border-color: var(--c-yellow-accent); color: #9c6e1c; }
+.guide-chip.green { background: var(--c-green-bg); border-color: var(--c-green-accent); color: #3d754e; }
+.guide-chip.red { background: var(--c-red-bg); border-color: var(--c-red-accent); color: #a84951; }
+
+.guide-arrow {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+
+.guide-body {
+  font-family: var(--font-main);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.guide-char-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.guide-char-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 13px;
+  border: 1.6px solid var(--border);
+  background: var(--c-paper-soft);
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s, background 0.14s;
+}
+
+.guide-char-pill:hover {
+  transform: translateY(-2px);
+  background: #fff;
+}
+
+.guide-char-pill.active {
+  border-color: var(--c-blue-accent);
+  background: var(--c-blue-bg);
+}
+
+.guide-char-pill svg {
+  width: 34px;
+  height: 34px;
+}
+
+.guide-char-pill span {
+  font-family: var(--font-main);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.guide-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, width 0.15s;
+}
+
+.guide-dot.active {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--c-blue-accent);
+}
+
+.guide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guide-footer .action-btn {
+  min-width: 104px;
+  justify-content: center;
+}
+
 .toast {
   position: fixed;
   top: 74px;

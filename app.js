@@ -139,6 +139,19 @@
   const btnExitCleanMode = document.getElementById('btnExitCleanMode');
   const pageTabsList = document.getElementById('pageTabsList');
   const btnAddPage = document.getElementById('btnAddPage');
+  const guideModal = document.getElementById('guideModal');
+  const guideStepBadge = document.getElementById('guideStepBadge');
+  const guideAnimalAvatar = document.getElementById('guideAnimalAvatar');
+  const guideAnimalName = document.getElementById('guideAnimalName');
+  const guideTitle = document.getElementById('guideTitle');
+  const guideVisual = document.getElementById('guideVisual');
+  const guideBody = document.getElementById('guideBody');
+  const guideCharRow = document.getElementById('guideCharRow');
+  const guideDots = document.getElementById('guideDots');
+  const btnGuidePrev = document.getElementById('btnGuidePrev');
+  const btnGuideNext = document.getElementById('btnGuideNext');
+  const btnGuideSkip = document.getElementById('btnGuideSkip');
+  let guideStepIdx = 0;
   const btnToggleSupporter = document.getElementById('btnToggleSupporter');
   const supporterWidget = document.getElementById('supporterWidget');
   const supporterBubble = document.getElementById('supporterBubble');
@@ -4353,6 +4366,122 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     reader.readAsText(file);
   }
 
+  // ==================== ANIMAL INTERACTIVE USAGE GUIDE ====================
+  const GUIDE_SEEN_KEY = 'katachi_guide_seen_v1';
+
+  const GUIDE_STEPS = [
+    {
+      title: '「かたちボード」へ ようこそ！',
+      visual: `
+        <span class="guide-chip blue">🪼 クラゲ</span>
+        <span class="guide-chip red">▲ ピラミッド</span>
+        <span class="guide-chip yellow">◯ ベン図</span>
+      `,
+      body: '調べたことや 考えたことを、いろんな「かたち」で まとめるボードだよ！ すきなどうぶつも 下からえらべるよ。',
+      showCharPicker: true,
+    },
+    {
+      title: 'したの どうぐから かたちをだそう',
+      visual: `
+        <span class="guide-chip blue">クラゲ・ベン図・わける</span>
+        <span class="guide-arrow">→</span>
+        <span class="guide-chip green">クリックで すぐ入力！</span>
+      `,
+      body: '下のどうぐを おすだけで ボードにでてくるよ。わくの中を おせば、そのまま 文字がかけるよ。',
+    },
+    {
+      title: '四角メモや しゃしんも 中に入るよ',
+      visual: `
+        <span class="guide-chip yellow">□ 四角メモ</span>
+        <span class="guide-arrow">➜</span>
+        <span class="guide-chip blue">クラゲやベン図の中へ！</span>
+      `,
+      body: '四角メモや 画像を 思考ツールの上へ ドラッグすると、かたちの中に スッと入るよ！',
+    },
+    {
+      title: '形・色・文字の大きさも じゆう！',
+      visual: `
+        <span class="guide-chip">かど・はしで変形</span>
+        <span class="guide-chip yellow">🎨 色</span>
+        <span class="guide-chip blue">Aa スライダー</span>
+      `,
+      body: 'かどや 上下左右を ひっぱると 形がかえられるよ。上の「色」「Aa」で 色や 文字の大きさも じゆうにかえよう！',
+    },
+    {
+      title: 'ページをふやせる・相棒にきけるよ',
+      visual: `
+        <span class="guide-chip green">上の「＋」で新ページ</span>
+        <span class="guide-chip red">左下でヒントをきく</span>
+      `,
+      body: '上の「＋」で 新しいノートをふやせるよ。こまったら 左下の ぼくを押してね（答えは言わずに ヒントをだすよ！）。',
+    },
+  ];
+
+  function renderGuideStep() {
+    const ch = getSupporterChar();
+    const step = GUIDE_STEPS[guideStepIdx];
+    const total = GUIDE_STEPS.length;
+
+    guideStepBadge.textContent = `${guideStepIdx + 1} / ${total}`;
+    guideAnimalAvatar.innerHTML = ch.svg;
+    guideAnimalName.textContent = `${ch.name}（${ch.species}）の ガイド`;
+    guideTitle.textContent = step.title;
+    guideVisual.innerHTML = step.visual;
+    guideBody.textContent = step.body;
+
+    // Show quick animal selector on Step 1
+    guideCharRow.classList.toggle('hidden', !step.showCharPicker);
+    if (step.showCharPicker) {
+      guideCharRow.innerHTML = '';
+      for (const c of Object.values(SUPPORTER_CHARS)) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `guide-char-pill ${c.id === ch.id ? 'active' : ''}`;
+        pill.innerHTML = `${c.svg}<span>${c.name}</span>`;
+        pill.addEventListener('click', () => {
+          state.supporterChar = c.id;
+          renderSupporterUI();
+          renderGuideStep();
+          scheduleSave();
+        });
+        guideCharRow.appendChild(pill);
+      }
+    }
+
+    // Step indicator dots
+    guideDots.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `guide-dot ${i === guideStepIdx ? 'active' : ''}`;
+      dot.setAttribute('aria-label', `ステップ ${i + 1}`);
+      dot.addEventListener('click', () => {
+        guideStepIdx = i;
+        renderGuideStep();
+      });
+      guideDots.appendChild(dot);
+    }
+
+    btnGuidePrev.style.visibility = guideStepIdx === 0 ? 'hidden' : 'visible';
+    btnGuideNext.textContent = guideStepIdx === total - 1 ? 'はじめる！' : 'つぎへ →';
+  }
+
+  function openUsageGuide(startStep = 0) {
+    guideStepIdx = startStep;
+    closePopovers();
+    moreMenu.classList.add('hidden');
+    supporterPicker.classList.add('hidden');
+    renderGuideStep();
+    guideModal.classList.remove('hidden');
+  }
+
+  function closeUsageGuide() {
+    guideModal.classList.add('hidden');
+    try {
+      localStorage.setItem(GUIDE_SEEN_KEY, '1');
+    } catch {}
+  }
+
   // ==================== EVENT BINDINGS ====================
   function bindEvents() {
     // Dock thinking tools & sticky
@@ -4450,6 +4579,28 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     btnZoomReset.addEventListener('click', () => fitViewToItems(true));
     document.getElementById('btnFitAll').addEventListener('click', () => fitViewToItems(true));
     lostReturnPill.addEventListener('click', () => fitViewToItems(true));
+
+    // Usage Guide open / skip / navigation
+    document.getElementById('btnOpenGuide').addEventListener('click', () => openUsageGuide(0));
+    document.getElementById('btnMenuOpenGuide').addEventListener('click', () => openUsageGuide(0));
+    btnGuideSkip.addEventListener('click', closeUsageGuide);
+    btnGuidePrev.addEventListener('click', () => {
+      if (guideStepIdx > 0) {
+        guideStepIdx--;
+        renderGuideStep();
+      }
+    });
+    btnGuideNext.addEventListener('click', () => {
+      if (guideStepIdx < GUIDE_STEPS.length - 1) {
+        guideStepIdx++;
+        renderGuideStep();
+      } else {
+        closeUsageGuide();
+      }
+    });
+    guideModal.addEventListener('click', (e) => {
+      if (e.target === guideModal) closeUsageGuide();
+    });
 
     // Clean Mode ("すっきり表示")
     btnCleanMode.addEventListener('click', () => {
@@ -4737,6 +4888,10 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
       const editing = e.target.matches('input, textarea') || e.target.isContentEditable;
+      if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) {
+        closeUsageGuide();
+        return;
+      }
       if (e.key === 'Escape' && cleanMode) {
         setCleanMode(false);
         return;
@@ -4786,6 +4941,13 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
     applyWorldTransform();
     renderAll();
     updateHistoryButtons();
+
+    // Auto-show animal usage guide on first visit (skippable & always reopenable!)
+    try {
+      if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+        openUsageGuide(0);
+      }
+    } catch {}
   }
 
   init();
