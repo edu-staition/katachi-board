@@ -1882,6 +1882,7 @@
     const stack = document.createElement('div');
     stack.className = 'pyramid-stack';
 
+    const showLabels = item.showLabels !== false;
     const count = item.tiers.length;
     item.tiers.forEach((tier, tIdx) => {
       const styleMeta = getPyramidTierStyle(item, tIdx);
@@ -1895,9 +1896,19 @@
       tierEl.dataset.zoneType = 'pyramid-tier';
       tierEl.dataset.zoneIndex = String(tIdx);
 
-      const labelEl = document.createElement('div');
-      labelEl.className = 'pyramid-tier-label';
-      labelEl.textContent = tier.label;
+      let labelInput = null;
+      if (showLabels) {
+        labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.className = 'pyramid-tier-label-input';
+        labelInput.value = tier.label || '';
+        labelInput.placeholder = '視点・見出し（自由入力）';
+        labelInput.addEventListener('pointerdown', e => e.stopPropagation());
+        labelInput.addEventListener('input', () => {
+          tier.label = labelInput.value;
+          scheduleSave();
+        });
+      }
 
       const chipsWrap = document.createElement('div');
       chipsWrap.className = 'pyramid-chips';
@@ -1991,7 +2002,8 @@
       });
       chipsWrap.appendChild(addChipBtn);
 
-      tierEl.append(labelEl, chipsWrap);
+      if (labelInput) tierEl.append(labelInput, chipsWrap);
+      else tierEl.append(chipsWrap);
       stack.appendChild(tierEl);
     });
 
@@ -2824,7 +2836,15 @@
         renderAll();
         scheduleSave();
       });
-      contextExtras.append(addBtn, subBtn);
+      const labelsOn = item.showLabels !== false;
+      const labelToggleBtn = makeCtxBtn(labelsOn ? '視点あり' : '視点なし', () => {
+        pushUndo();
+        item.showLabels = !labelsOn;
+        renderAll();
+        scheduleSave();
+        showToast(item.showLabels ? 'ピラミッドの視点見出しを表示しました' : 'ピラミッドの視点見出しをかくしました');
+      }, labelsOn);
+      contextExtras.append(addBtn, subBtn, labelToggleBtn);
     } else if (item.type === 'venn') {
       const b2 = makeCtxBtn('2円', () => {
         if (item.circleCount === 2) return;
@@ -3912,16 +3932,19 @@ ${summaryLines || '（まだ何も書かれていません）'}`;
           ctx.lineWidth = 2;
           ctx.stroke();
 
-          ctx.fillStyle = meta.accent;
-          ctx.font = '700 11px "Noto Sans JP", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(tier.label, tx + tw / 2, curY + 8);
+          const showLabels = item.showLabels !== false;
+          if (showLabels && tier.label) {
+            ctx.fillStyle = meta.accent;
+            ctx.font = '700 11px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(tier.label, tx + tw / 2, curY + 8);
+          }
 
           const joined = tier.chips.map(c => c.text).filter(Boolean).join(' ／ ');
           const chipFs = (tier.chips[0] && tier.chips[0].fontSize) || state.baseFontSize || 13;
           ctx.fillStyle = '#2f2c27';
           ctx.font = `500 ${chipFs}px "Noto Sans JP", sans-serif`;
-          drawWrappedText(ctx, joined, tx + tw / 2, curY + 28, tw - 32, Math.round(chipFs * 1.4), 'center');
+          drawWrappedText(ctx, joined, tx + tw / 2, curY + (showLabels && tier.label ? 28 : 18), tw - 32, Math.round(chipFs * 1.4), 'center');
           curY += th + 10;
         }
       } else if (item.type === 'venn') {
